@@ -78,7 +78,7 @@ for i,(big,small) in enumerate(nums):
     block(x+12,y+27,small,F(SANS,9),nw-16,10,GREY,1)
 
 # ---------- SCENES ----------
-def _scene_body(n,x,y,w,h):
+def _scene_body_old(n,x,y,w,h):
     bgs={1:(24,34,64),2:(252,240,205),3:(214,232,240),4:(170,212,226),5:(36,44,74),
          6:(200,224,238),7:(170,205,220),8:(226,222,210),9:(165,210,228),10:(250,238,205),
          11:(30,42,72),12:(238,226,200),13:(250,232,200),14:(252,226,170)}
@@ -250,16 +250,275 @@ def _scene_body(n,x,y,w,h):
         d.rectangle([x,y+h-6,x+w,y+h],fill=(215,165,95))
     d.rectangle([x,y,x+w,y+h],outline=LINE,width=1)
 
+def _scene_body(n,x,y,w,h):
+    """v4.2 scenes drawn at native strip size (hero 232x48, small 182x26):
+    no resize, so drums/cars/clocks keep their true proportions."""
+    bgs={1:(22,32,62),2:(252,240,205),3:(206,228,240),4:(165,210,228),5:(36,44,74),
+         6:(200,224,238),7:(168,205,222),8:(228,222,208),9:(160,208,228),10:(250,238,205),
+         11:(28,40,72),12:(238,226,200),13:(250,232,200),14:(252,226,170)}
+    d.rectangle([x,y,x+w,y+h],fill=bgs[n])
+    if n==1:  # Gaza: night skyline, blast, smoke, rubble
+        d.ellipse([x+w-24,y+3,x+w-10,y+17],fill=(245,240,215))
+        for sx,sy in [(30,5),(58,9),(96,4),(150,7),(196,5)]:
+            d.ellipse([x+sx,y+sy,x+sx+2,y+sy+2],fill=(200,214,240))
+        for bx,bw,bh in [(4,34,34),(42,28,42),(74,36,30),(114,30,40),(148,34,28),(186,28,38),(216,18,30)]:
+            d.rectangle([x+bx,y+h-bh,x+bx+bw,y+h-4],fill=(50,62,94),outline=(14,20,38))
+            d.rectangle([x+bx+4,y+h-bh-4,x+bx+14,y+h-bh],fill=(38,48,78),outline=(14,20,38))
+            for wy in range(int(y+h-bh+6),int(y+h-9),9):
+                for wx in range(int(x+bx+5),int(x+bx+bw-6),10):
+                    if (wx*7+wy)%3: d.rectangle([wx,wy,wx+4,wy+5],fill=(250,214,120))
+        d.line([x+118,y+14,x+124,y+24,x+120,y+34],fill=(14,20,38),width=2)
+        ex,ey=x+w*0.60,y+h*0.40
+        for sx,sy,sr in [(0.66,7,8),(0.74,4,11),(0.83,8,7)]:
+            d.ellipse([x+w*sx-sr,y+sy,x+w*sx+sr,y+sy+sr],fill=(112,120,142))
+        for a in range(12):
+            ang=a*math.pi/6; r2=24 if a%2 else 15
+            d.line([ex+math.cos(ang)*6,ey+math.sin(ang)*6,ex+math.cos(ang)*r2,ey+math.sin(ang)*r2],fill=(255,170,40),width=4)
+        d.ellipse([ex-11,ey-11,ex+11,ey+11],fill=(255,205,70),outline=CORAL,width=3)
+        d.ellipse([ex-5,ey-5,ex+5,ey+5],fill=(255,240,190))
+        d.rectangle([x,y+h-4,x+w,y+h],fill=(28,36,60))
+        for rx in range(int(x+6),int(x+w-12),16):
+            d.polygon([(rx,y+h-2),(rx+6,y+h-8),(rx+13,y+h-2)],fill=(92,104,134),outline=(14,20,38))
+    elif n==2:  # Gambia: three cylindrical marble drums, marble dropping in
+        d.rectangle([x,y+h-4,x+w,y+h],fill=(226,204,162))
+        for i,c in enumerate([(24,138,66),(205,45,45),(238,188,28)]):
+            bw=w*0.215; bx=x+w*0.07+i*w*0.305; top=y+15; bot=y+h-3; cx=bx+bw/2
+            d.ellipse([bx-2,bot-4,bx+bw+3,bot+1],fill=(206,182,138))
+            d.rectangle([bx,top+5,bx+bw,bot-4],fill=c,outline=INK,width=2)
+            d.chord([bx,bot-10,bx+bw,bot],0,180,fill=c,outline=INK,width=2)
+            for fx in (0.22,0.5,0.78):
+                d.line([bx+bw*fx,top+7,bx+bw*fx,bot-6],fill=(0,0,0),width=1)
+            d.rectangle([bx+4,top+9,bx+9,bot-8],fill=(255,255,255))
+            d.line([bx,top+16,bx+bw,top+16],fill=INK,width=1)
+            d.ellipse([bx,top,bx+bw,top+11],fill=WHITE,outline=INK,width=2)
+            d.ellipse([cx-8,top+2,cx+8,top+9],fill=INK)
+            my=y+1+(2 if i!=1 else 0)
+            for ty in range(int(my+9),int(top+1),4):
+                d.line([cx,ty,cx,ty+2],fill=GREY,width=1)
+            d.ellipse([cx-5,my,cx+5,my+10],fill=WHITE,outline=INK,width=2)
+            d.ellipse([cx-3,my+2,cx,my+5],fill=(180,205,235))
+        # spare marbles waiting on the ground beside the drums
+        for mx2 in (x+8,x+w-14):
+            d.ellipse([mx2,y+h-11,mx2+8,y+h-3],fill=WHITE,outline=INK,width=2)
+            d.ellipse([mx2+2,y+h-9,mx2+4,y+h-7],fill=(180,205,235))
+    elif n==3:  # Knesset colonnade + clock at one minute to midnight
+        d.rectangle([x,y+h-5,x+w,y+h],fill=(196,182,150))
+        bx0,bx1=x+8,x+w-62
+        d.line([x+34,y+12,x+34,y+2],fill=INK,width=2)
+        d.rectangle([x+34,y+2,x+50,y+9],fill=WHITE,outline=INK)
+        d.rectangle([x+34,y+3,x+50,y+5],fill=(40,80,180)); d.rectangle([x+34,y+7,x+50,y+8],fill=(40,80,180))
+        d.polygon([(bx0,y+16),(bx1,y+16),((bx0+bx1)/2,y+6)],fill=(176,154,112),outline=INK)
+        d.rectangle([bx0,y+16,bx1,y+21],fill=(205,186,146),outline=INK)
+        for i in range(7):
+            cx=bx0+8+i*(bx1-bx0-22)/6
+            d.rectangle([cx,y+21,cx+8,y+h-9],fill=(242,236,220),outline=(130,118,92))
+            d.line([cx+6,y+22,cx+6,y+h-10],fill=(196,184,156),width=2)
+        d.rectangle([bx0-2,y+h-9,bx1+2,y+h-5],fill=(168,152,120),outline=INK)
+        kx,ky=x+w-31,y+h/2; r=21
+        d.ellipse([kx-r,ky-r,kx+r,ky+r],fill=WHITE,outline=NAVY,width=3)
+        d.arc([kx-r+2,ky-r+2,kx+r-2,ky+r-2],250,290,fill=RED,width=4)
+        for a in range(12):
+            ang=a*math.pi/6
+            d.line([kx+math.cos(ang)*(r-5),ky+math.sin(ang)*(r-5),kx+math.cos(ang)*(r-2),ky+math.sin(ang)*(r-2)],fill=NAVY,width=2)
+        d.line([kx,ky,kx,ky-r+7],fill=NAVY,width=3)
+        d.line([kx,ky,kx-4,ky-r+5],fill=RED,width=3)
+        d.ellipse([kx-3,ky-3,kx+3,ky+3],fill=RED)
+    elif n==4:  # three tankers ablaze on the strait
+        d.rectangle([x,y+h-11,x+w,y+h],fill=(38,118,158))
+        for i in range(3):
+            bw=w*0.30; bx=x+6+i*w*0.335; by=y+h-22
+            d.polygon([(bx,by),(bx+bw,by),(bx+bw-9,by+13),(bx+9,by+13)],fill=(64,76,92),outline=INK)
+            d.rectangle([bx+6,by-7,bx+bw-20,by],fill=(152,62,46),outline=INK)
+            for tx in (0.18,0.42,0.66):
+                d.pieslice([bx+bw*tx-8,by-13,bx+bw*tx+8,by-1],180,360,fill=(196,96,64),outline=INK)
+            d.rectangle([bx+bw-18,by-17,bx+bw-5,by],fill=WHITE,outline=INK)
+            d.rectangle([bx+bw-16,by-15,bx+bw-8,by-11],fill=(120,180,215))
+            fx=bx+bw*0.42
+            for sx,sy,sr in [(8,-24,6),(16,-28,8),(25,-30,6)]:
+                d.ellipse([fx+sx-sr,by+sy,fx+sx+sr,by+sy+sr],fill=(105,112,125))
+            d.polygon([(fx-9,by-8),(fx-2,by-30),(fx+3,by-18),(fx+9,by-8)],fill=(245,120,30),outline=RED)
+            d.polygon([(fx-4,by-8),(fx,by-21),(fx+5,by-8)],fill=(255,205,70))
+            d.line([bx+10,by+16,bx+bw-12,by+16],fill=(245,150,60),width=2)
+        for i in range(7):
+            wx=x+8+i*(w-16)/7
+            d.arc([wx,y+h-9,wx+24,y+h-1],0,180,fill=WHITE,width=2)
+    elif n==5:  # F1 car, rear wing to front wing
+        for ly in (5,10,15):
+            d.line([x+2,y+ly,x+26,y+ly],fill=(120,140,180),width=2)
+        d.rectangle([x,y+h-4,x+w,y+h],fill=(24,28,40))
+        for i in range(6): d.rectangle([x+10+i*30,y+h-3,x+24+i*30,y+h-1],fill=WHITE)
+        by=y+h-12
+        d.rectangle([x+30,by-13,x+38,by-1],fill=NAVY,outline=WHITE)
+        d.rectangle([x+24,by-16,x+44,by-11],fill=CORAL,outline=INK)
+        d.polygon([(x+36,by),(x+66,by-7),(x+92,by-8),(x+118,by-4),(x+158,by-2),(x+170,by)],fill=CORAL,outline=INK)
+        d.polygon([(x+66,by-7),(x+84,by-14),(x+104,by-13),(x+118,by-4)],fill=(200,60,40),outline=INK)
+        d.arc([x+80,by-17,x+106,by-4],180,360,fill=NAVY,width=3)
+        d.ellipse([x+87,by-16,x+99,by-6],fill=(250,210,60),outline=INK)
+        d.rectangle([x+158,by-4,x+178,by],fill=NAVY,outline=WHITE)
+        for wx in (x+48,x+136):
+            d.ellipse([wx,by-6,wx+19,by+13],fill=(14,14,18),outline=WHITE,width=2)
+            d.ellipse([wx+6,by,wx+13,by+7],fill=(175,180,190))
+    elif n==6:  # Ladakh range + hill monastery + prayer flags
+        for mx,mw2,mh,c in [(0,86,20,(150,112,84)),(52,96,24,(168,132,98)),(104,88,19,(140,104,78))]:
+            d.polygon([(x+mx,y+h),(x+mx+mw2/2,y+h-mh),(x+mx+mw2,y+h)],fill=c,outline=INK)
+            px=x+mx+mw2/2
+            d.polygon([(px-10,y+h-mh+7),(px,y+h-mh),(px+10,y+h-mh+7),(px+4,y+h-mh+10),(px-3,y+h-mh+9)],fill=WHITE)
+        gx=x+w-44
+        d.polygon([(gx-6,y+h),(gx+16,y+h-13),(gx+40,y+h)],fill=(120,92,66),outline=INK)
+        d.rectangle([gx+4,y+h-21,gx+30,y+h-11],fill=WHITE,outline=INK)
+        d.polygon([(gx+1,y+h-21),(gx+17,y+h-26),(gx+33,y+h-21)],fill=(168,52,44),outline=INK)
+        d.rectangle([gx+9,y+h-27,gx+25,y+h-21],fill=WHITE,outline=INK)
+        for wx in (gx+8,gx+15,gx+22): d.rectangle([wx,y+h-18,wx+4,y+h-13],fill=NAVY)
+        for i,c in enumerate([(40,90,200),(240,240,240),(210,50,50),(40,160,80),(240,200,40)]*2):
+            fx=x+14+i*11; fy=y+3+i*1.1
+            d.rectangle([fx,fy,fx+7,fy+5],fill=c,outline=INK)
+        d.line([x+10,y+2,gx+12,y+h-24],fill=INK,width=1)
+        d.ellipse([x+w-20,y+2,x+w-8,y+14],fill=(250,205,70),outline=MUSTARD)
+    elif n==7:  # Azores: houses, curling flood wave, car in the water
+        for i in range(3):
+            hx=x+8+i*30
+            d.rectangle([hx,y+11,hx+24,y+22],fill=WHITE,outline=INK)
+            d.polygon([(hx-2,y+12),(hx+12,y+4),(hx+26,y+12)],fill=CORAL,outline=INK)
+            d.rectangle([hx+9,y+15,hx+15,y+22],fill=NAVY)
+        d.rectangle([x,y+h-7,x+w,y+h],fill=(42,126,172))
+        d.polygon([(x+88,y+h-4),(x+94,y+9),(x+112,y+2),(x+134,y+5),(x+140,y+12),(x+126,y+13),(x+116,y+9),(x+112,y+h-4)],fill=(52,150,196),outline=(24,90,130))
+        for fx,fy in [(104,5),(116,2),(129,4),(138,9),(96,11)]:
+            d.ellipse([x+fx-5,y+fy-3,x+fx+5,y+fy+3],fill=WHITE)
+        d.arc([x+104,y+6,x+132,y+22],200,340,fill=WHITE,width=3)
+        cx=x+w-42; cy=y+h-13
+        d.polygon([(cx,cy+5),(cx+8,cy),(cx+24,cy),(cx+34,cy+5)],fill=(210,60,50),outline=INK)
+        d.polygon([(cx+10,cy),(cx+14,cy-5),(cx+24,cy-5),(cx+27,cy)],fill=(170,215,240),outline=INK)
+        for wx in (cx+5,cx+25): d.ellipse([wx,cy+3,wx+8,cy+11],fill=(20,20,24),outline=WHITE)
+        for i in range(7):
+            rx=x+16+i*24; d.line([rx,y+1,rx-4,y+9],fill=(70,120,170),width=2)
+        for i in range(5):
+            wx=x+6+i*36; d.arc([wx,y+h-9,wx+28,y+h-1],0,180,fill=WHITE,width=2)
+    elif n==8:  # Tver plant + quadcopter drone
+        d.rectangle([x+8,y+h-15,x+92,y+h],fill=(156,150,138),outline=INK)
+        d.rectangle([x+78,y+h-24,x+90,y+h],fill=(122,116,104),outline=INK)
+        d.rectangle([x+18,y+h-23,x+27,y+h-13],fill=(140,134,122),outline=INK)
+        for wx in range(int(x+14),int(x+72),13):
+            d.rectangle([wx,y+h-11,wx+7,y+h-5],fill=(250,214,120),outline=INK)
+        d.polygon([(x+52,y+h-15),(x+62,y+h-26),(x+68,y+h-18),(x+76,y+h-15)],fill=(245,120,30),outline=RED)
+        d.polygon([(x+58,y+h-15),(x+63,y+h-21),(x+69,y+h-15)],fill=(255,205,70))
+        for sx,sy,sr in [(84,2,6),(96,0,8)]:
+            d.ellipse([x+sx-sr,y+sy,x+sx+sr,y+sy+sr],fill=(120,124,132))
+        dx,dy=x+w-38,y+12
+        for t in range(6):
+            px=dx-16-t*9; py=dy+3+t*2.2
+            d.line([px,py,px-5,py+1],fill=RED,width=1)
+        for ox,oy in [(-20,-7),(20,-7),(-20,7),(20,7)]:
+            d.line([dx,dy,dx+ox,dy+oy],fill=NAVY,width=3)
+            d.ellipse([dx+ox-10,dy+oy-3,dx+ox+10,dy+oy+3],outline=NAVY,width=2)
+            d.line([dx+ox-10,dy+oy,dx+ox+10,dy+oy],fill=NAVY,width=1)
+        d.rounded_rectangle([dx-11,dy-5,dx+11,dy+5],radius=3,fill=NAVY,outline=WHITE)
+        d.ellipse([dx-3,dy+3,dx+3,dy+9],fill=RED,outline=WHITE)
+    elif n==9:  # water-cannon arcs between two coast-guard ships
+        d.rectangle([x,y+h-7,x+w,y+h],fill=(42,126,172))
+        for bx,c,flip in [(x+6,(92,102,118),1),(x+w-70,WHITE,-1)]:
+            d.polygon([(bx,y+h-15),(bx+62,y+h-15),(bx+52,y+h-5),(bx+10,y+h-5)],fill=c,outline=INK)
+            d.rectangle([bx+16,y+h-24,bx+40,y+h-15],fill=c,outline=INK)
+            d.rectangle([bx+20,y+h-22,bx+36,y+h-18],fill=(120,180,215))
+            d.line([bx+28,y+h-24,bx+28,y+h-26],fill=INK,width=2)
+        d.rectangle([x+52,y+h-21,x+62,y+h-17],fill=NAVY)
+        for k in range(3):
+            for t in range(13):
+                px=x+62+t*4.6; py=y+h-19-math.sin(t/12*math.pi)*(13-k*3)+k*3
+                d.ellipse([px,py,px+3,py+3],fill=(190,230,250))
+        for sx,sy in [(118,8),(126,12),(112,13)]:
+            d.ellipse([x+sx,y+sy,x+sx+6,y+sy+4],fill=WHITE)
+        for i in range(5):
+            wx=x+8+i*36; d.arc([wx,y+h-9,wx+28,y+h-1],0,180,fill=WHITE,width=2)
+    elif n==10:  # ballot boxes with ballots going in
+        for px in (x+16,x+w-26):
+            d.ellipse([px-6,y+3,px+6,y+15],fill=(170,120,84),outline=INK)
+            d.polygon([(px-9,y+h),(px-6,y+15),(px+6,y+15),(px+9,y+h)],fill=NAVY)
+        for i,c in enumerate([TEAL,MUSTARD]):
+            bx=x+44+i*56
+            d.rectangle([bx,y+11,bx+46,y+h-1],fill=c,outline=INK,width=2)
+            d.rectangle([bx+8,y+8,bx+38,y+12],fill=INK)
+            d.rectangle([bx+14,y-1,bx+33,y+10],fill=WHITE,outline=INK)
+            d.line([bx+18,y+5,bx+22,y+8],fill=RED,width=2); d.line([bx+22,y+8,bx+30,y+1],fill=RED,width=2)
+            d.rectangle([bx+6,y+16,bx+16,y+h-4],fill=(255,255,255))
+    elif n==11:  # night skyline, candles, rising line
+        d.ellipse([x+w-24,y+2,x+w-12,y+14],fill=(245,240,215))
+        d.ellipse([x+w-19,y+0,x+w-8,y+12],fill=bgs[11])
+        for i,bh in enumerate([12,18,14,21,16,12]):
+            bx=x+8+i*26; d.rectangle([bx,y+h-bh,bx+18,y+h],fill=(66,86,126))
+            for wy in range(int(y+h-bh+3),int(y+h-4),6):
+                d.rectangle([bx+3,wy,bx+6,wy+3],fill=(250,214,120)); d.rectangle([bx+11,wy,bx+14,wy+3],fill=(250,214,120))
+        for i,(cy2,ch) in enumerate([(16,7),(13,9),(15,6),(10,10)]):
+            cx=x+118+i*13
+            d.line([cx,y+cy2-3,cx,y+cy2+ch+3],fill=(90,230,160),width=1)
+            d.rectangle([cx-3,y+cy2,cx+3,y+cy2+ch],fill=(90,230,160),outline=(20,90,60))
+        pts=[(x+10,y+h-6),(x+48,y+h-13),(x+82,y+h-9),(x+118,y+h-18),(x+w-14,y+5)]
+        d.line(pts,fill=(120,255,180),width=3)
+        d.polygon([(x+w-14,y+5),(x+w-27,y+6),(x+w-18,y+15)],fill=(120,255,180))
+    elif n==12:  # chess pieces on a board strip
+        for i in range(12):
+            for j in range(2):
+                d.rectangle([x+i*w/12,y+h-9+j*5,x+(i+1)*w/12,y+h-4+j*5],
+                            fill=(150,110,70) if (i+j)%2==0 else (238,220,190))
+        px=x+w*0.30
+        d.ellipse([px-6,y+3,px+6,y+13],fill=WHITE,outline=INK,width=2)
+        d.polygon([(px-9,y+h-9),(px-4,y+12),(px+4,y+12),(px+9,y+h-9)],fill=WHITE,outline=INK)
+        d.rectangle([px-11,y+h-11,px+11,y+h-8],fill=WHITE,outline=INK)
+        rx=x+w*0.52
+        d.rectangle([rx-8,y+4,rx+8,y+13],fill=WHITE,outline=INK,width=2)
+        for tx in (-8,-2,4): d.rectangle([rx+tx,y+1,rx+tx+4,y+6],fill=WHITE,outline=INK)
+        d.polygon([(rx-9,y+h-9),(rx-5,y+13),(rx+5,y+13),(rx+9,y+h-9)],fill=WHITE,outline=INK)
+        d.rectangle([rx-11,y+h-11,rx+11,y+h-8],fill=WHITE,outline=INK)
+        kx=x+w*0.74
+        d.rectangle([kx-2,y+0,kx+2,y+8],fill=INK); d.rectangle([kx-6,y+3,kx+6,y+6],fill=INK)
+        d.polygon([(kx-11,y+h-9),(kx-6,y+8),(kx+6,y+8),(kx+11,y+h-9)],fill=INK)
+        d.rectangle([kx-13,y+h-11,kx+13,y+h-8],fill=INK)
+        d.line([kx-6,y+14,kx+6,y+14],fill=(250,214,120),width=2)
+    elif n==13:  # Doha skyline + dome + palms
+        for i,bh in enumerate([14,20,11,17]):
+            bx=x+6+i*22; d.rectangle([bx,y+h-bh,bx+15,y+h],fill=(202,172,130),outline=INK)
+            for wy in range(int(y+h-bh+3),int(y+h-4),6):
+                d.rectangle([bx+3,wy,bx+6,wy+3],fill=(120,90,60)); d.rectangle([bx+9,wy,bx+12,wy+3],fill=(120,90,60))
+        dx=x+w-52
+        d.rectangle([dx-30,y+h-13,dx+30,y+h],fill=(242,232,212),outline=INK)
+        for wx in range(int(dx-24),int(dx+22),11):
+            d.pieslice([wx,y+h-11,wx+7,y+h-2],180,360,fill=NAVY)
+        d.pieslice([dx-27,y+h-34,dx+27,y+h+6],180,360,fill=TEAL,outline=INK,width=2)
+        d.arc([dx-27,y+h-34,dx+27,y+h+6],180,360,fill=(10,90,90),width=2)
+        d.line([dx,y+h-24,dx,y+h-25],fill=INK,width=2)
+        d.ellipse([dx-3,y+h-27,dx+3,y+h-21],fill=MUSTARD,outline=INK)
+        for px in (x+w-14,x+104):
+            d.line([px,y+h,px+2,y+h-13],fill=(120,90,55),width=3)
+            for ang in (200,245,290,335):
+                d.arc([px-11,y+h-20,px+13,y+h-6],ang,ang+55,fill=(50,140,80),width=2)
+    elif n==14:  # sun, red rock, thermometer
+        sx,sy=x+30,y+13
+        for a in range(8):
+            ang=a*math.pi/4
+            d.line([sx+math.cos(ang)*13,sy+math.sin(ang)*13,sx+math.cos(ang)*18,sy+math.sin(ang)*18],fill=(240,150,30),width=3)
+        d.ellipse([sx-12,sy-12,sx+12,sy+12],fill=(252,195,60),outline=(240,150,30),width=2)
+        d.polygon([(x+62,y+h-5),(x+74,y+9),(x+118,y+7),(x+132,y+h-5)],fill=(196,96,58),outline=(150,64,36))
+        d.line([x+74,y+13,x+120,y+11],fill=(226,140,92),width=3)
+        d.rectangle([x,y+h-5,x+w,y+h],fill=(216,166,96))
+        for cx2 in (70,92,116,140):
+            d.line([x+cx2,y+h-4,x+cx2+6,y+h-1],fill=(160,110,60),width=1)
+        tx=x+w-30
+        rrect([tx-6,y+2,tx+6,y+h-9],6,WHITE,INK,2)
+        d.rectangle([tx-2,y+8,tx+2,y+h-8],fill=RED)
+        d.ellipse([tx-8,y+h-16,tx+8,y+h-1],fill=RED,outline=INK,width=2)
+        for i in range(4): d.line([tx+7,y+5+i*5,tx+14,y+5+i*5],fill=INK,width=2)
+        for hx2 in (52,140):
+            d.arc([x+hx2,y+3,x+hx2+10,y+13],270,90,fill=(240,120,40),width=2)
+    d.rectangle([x,y,x+w,y+h],outline=LINE,width=1)
+
 def scene(n,x,y,w,h):
     """Draw each scene on its own layer so shapes clip to the scene box."""
     global d
     main_d=d
-    design_h=72 if h>40 else 46
-    temp=Image.new("RGB",(int(w),design_h),CREAM)
+    temp=Image.new("RGB",(int(w),int(h)),CREAM)
     d=ImageDraw.Draw(temp)
-    _scene_body(n,0,0,w,design_h)
+    _scene_body(n,0,0,w,h)
     d=main_d
-    img.paste(temp.resize((int(w),int(h)),Image.LANCZOS),(int(x),int(y)))
+    img.paste(temp,(int(x),int(y)))
 
 # ---------- HERO PANELS ----------
 heroes=[
@@ -341,16 +600,39 @@ continents=[
  [(-9,43),(-9,37),(-2,37),(3,42),(8,44),(12,44),(18,40),(23,37),(28,41),(30,46),(28,50),(20,55),(18,56),(12,56),(8,57),(5,58),(5,60),(10,65),(18,69),(30,70),(45,68),(60,69),(80,73),(105,77),(130,72),(155,70),(178,66),(170,60),(158,52),(142,50),(140,40),(129,38),(122,38),(120,32),(122,28),(114,22),(108,15),(105,8),(100,6),(98,12),(94,17),(89,22),(86,20),(80,13),(77,8),(72,20),(66,25),(57,26),(52,26),(50,29),(48,30),(44,29),(42,20),(39,21),(35,28),(36,36),(30,36),(27,37),(22,37),(19,42),(12,44),(7,44),(3,43),(-2,44),(-9,44)],
  [(113,-22),(114,-28),(115,-34),(124,-33),(130,-32),(136,-35),(140,-38),(145,-38),(150,-37),(153,-27),(153,-22),(149,-20),(146,-19),(143,-15),(142,-11),(136,-12),(132,-11),(126,-14),(122,-17),(117,-20)],
 ]
+# v4.2 recognisable coastlines: Hudson Bay, Florida, Yucatan, Iberia,
+# Scandinavia, Italy boot, Arabia, India triangle, SE-Asia peninsula, etc.
+continents=[
+ # North + Central America
+ [(-168,66),(-160,71),(-145,70),(-130,70),(-118,69),(-105,68),(-95,69),(-88,69),(-85,63),(-82,55),(-79,51),(-76,55),(-68,58),(-64,60),(-65,52),(-60,46),(-66,45),(-70,41),(-74,39),(-76,35),(-79,33),(-81,25),(-80,28),(-84,30),(-89,30),(-94,29),(-97,26),(-97,22),(-94,18),(-91,19),(-87,21),(-88,16),(-83,15),(-79,9),(-83,8),(-86,12),(-92,15),(-97,16),(-102,18),(-105,20),(-110,23),(-114,29),(-117,33),(-122,37),(-124,46),(-128,52),(-135,57),(-150,60),(-158,58),(-162,61)],
+ [(-117,33),(-114,29),(-110,24),(-109,23),(-112,29),(-115,32)],  # Baja
+ [(-58,64),(-52,60),(-44,60),(-40,63),(-32,68),(-22,70),(-20,76),(-32,77),(-48,76),(-58,74),(-65,69),(-62,66)],  # Greenland
+ # South America
+ [(-79,9),(-75,11),(-68,11),(-61,9),(-52,5),(-50,0),(-44,-3),(-35,-8),(-37,-12),(-39,-15),(-40,-21),(-48,-26),(-52,-32),(-57,-38),(-62,-39),(-65,-41),(-65,-45),(-67,-50),(-68,-54),(-71,-54),(-74,-50),(-73,-44),(-72,-37),(-71,-30),(-70,-23),(-70,-18),(-75,-15),(-77,-12),(-81,-6),(-80,-3),(-80,1),(-77,4),(-77,7)],
+ # Africa + Madagascar
+ [(-17,15),(-16,21),(-13,28),(-9,32),(-6,35),(0,36),(10,37),(11,34),(20,32),(25,32),(30,31),(32,31),(34,28),(35,24),(37,22),(38,20),(40,15),(43,12),(48,11),(51,12),(51,10),(48,5),(46,0),(41,-2),(40,-8),(40,-15),(36,-20),(35,-24),(33,-27),(28,-33),(20,-35),(17,-33),(15,-27),(12,-18),(13,-12),(12,-6),(9,-1),(9,4),(6,4),(2,6),(-3,5),(-8,5),(-13,8),(-17,12)],
+ [(44,-16),(49,-13),(50,-16),(47,-24),(45,-25),(44,-20)],
+ # Eurasia in one trace
+ [(-9,37),(-9,43),(-2,44),(-5,48),(-2,50),(2,51),(5,54),(8,55),(8,57),(12,56),(13,55),(17,56),(18,59),(21,60),(22,64),(25,66),(21,65),(17,61),(12,58),(5,58),(5,62),(9,65),(13,68),(18,70),(26,71),(31,70),(40,67),(45,68),(55,68),(68,69),(75,72),(90,75),(105,77),(120,73),(135,72),(150,70),(165,69),(178,66),(170,60),(162,58),(156,51),(142,54),(141,46),(135,44),(130,42),(127,40),(126,38),(129,35),(126,34),(122,31),(121,28),(114,22),(108,16),(109,12),(106,9),(103,7),(100,6),(98,9),(94,16),(92,21),(89,22),(86,20),(80,15),(77,8),(72,19),(66,25),(61,25),(57,27),(52,26),(50,29),(48,30),(50,26),(54,24),(59,22),(55,17),(52,15),(45,12),(43,12),(39,21),(35,28),(34,31),(36,36),(30,36),(27,37),(23,36),(19,42),(14,45),(12,44),(7,44),(3,43),(0,39),(-2,37)],
+ [(8,44),(12,46),(14,44),(18,40),(16,38),(15,40),(11,42)],  # Italy boot
+ [(-5,50),(-3,53),(-5,55),(-3,58),(-1,57),(0,53),(1,51)],  # Britain
+ [(130,31),(133,34),(137,35),(140,36),(141,40),(142,44),(140,42),(139,38),(136,35),(132,33)],  # Japan
+ # Australia
+ [(113,-22),(114,-26),(115,-34),(118,-35),(124,-33),(130,-32),(132,-32),(135,-35),(138,-36),(140,-38),(145,-38),(147,-38),(150,-37),(153,-32),(153,-27),(151,-24),(149,-20),(146,-19),(143,-15),(142,-11),(141,-13),(142,-17),(140,-18),(136,-15),(136,-12),(132,-11),(130,-13),(126,-14),(122,-17),(118,-20)],
+ [(167,-45),(172,-41),(174,-37),(176,-38),(174,-41),(169,-46)],  # New Zealand
+]
 for poly in continents:
     d.polygon([proj(lon,lat) for lon,lat in poly],fill=OLIVE,outline=(90,115,65))
-for lon,lat in [(-28,38.6),(33.4,35.2),(34.4,31.5),(120.6,16.2),(8.2,46.8),(51.5,25.3),(54.4,24.4)]:
+for lon,lat in [(-28,38.6),(33.4,35.2),(34.4,31.5),(120.6,16.2),(8.2,46.8),(51.5,25.3),(54.4,24.4),
+                (113,-1),(120,-2),(107,-7),(147,-42),(-19,65),(121,14)]:
     px,py=proj(lon,lat); d.ellipse([px-4,py-3,px+4,py+3],fill=OLIVE,outline=(90,115,65))
 pins={1:(34.4,31.5),2:(-15.5,13.4),3:(35.2,31.9),4:(56.8,26.8),5:(54.4,24.4),6:(77.6,34.2),
       7:(-28,38.6),8:(35.9,56.9),9:(120.6,16.2),10:(33.4,35.2),11:(-74,40.7),12:(8.2,46.8),
       13:(51.5,25.3),14:(139.4,-25.9)}
-for n,(lon,lat) in pins.items():
-    px,py=proj(lon,lat)
+pin_px={n:proj(lon,lat) for n,(lon,lat) in pins.items()}
+for n,(px,py) in pin_px.items():  # sample land BEFORE any pin is drawn
     print("pin",n,round(px),round(py),img.getpixel((int(px),int(py))))
+for n,(px,py) in pin_px.items():
     d.ellipse([px-7,py-7,px+7,py+7],fill=RED,outline=WHITE,width=1)
     f=F(BOLD,8 if n<10 else 7)
     d.text((px-tw(str(n),f)/2,py-5),str(n),font=f,fill=WHITE)
@@ -361,7 +643,7 @@ d.text((ix+6,iy+3),"LEVANT & GULF",font=F(BOLD,9),fill=NAVY)
 d.polygon([(ix+7,iy+18),(ix+45,iy+14),(ix+67,iy+22),(ix+90,iy+30),(ix+110,iy+26),(ix+129,iy+34),
            (ix+126,iy+52),(ix+102,iy+66),(ix+60,iy+68),(ix+26,iy+58),(ix+10,iy+40)],fill=OLIVE,outline=(90,115,65))
 d.ellipse([ix+19,iy+16,ix+34,iy+24],fill=OLIVE,outline=(90,115,65))
-inset_pins={10:(ix+27,iy+20),1:(ix+29,iy+38),3:(ix+40,iy+34),13:(ix+96,iy+42),5:(ix+110,iy+38),4:(ix+121,iy+30)}
+inset_pins={10:(ix+26,iy+20),1:(ix+28,iy+44),3:(ix+45,iy+36),13:(ix+86,iy+48),5:(ix+105,iy+40),4:(ix+122,iy+28)}
 for n,(px,py) in inset_pins.items():
     d.ellipse([px-7,py-7,px+7,py+7],fill=RED,outline=WHITE,width=1)
     f=F(BOLD,8 if n<10 else 7)
