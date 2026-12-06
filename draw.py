@@ -40,22 +40,22 @@ text(W-16,74,"No. 6 Dec",SB(11),GOLD,anchor="ra")
 chips=[("MIDDLE EAST",CORAL),("EUROPE",TEAL),("AFRICA",MUST),("ASIA",(90,130,180)),("OCEANIA",(110,160,90)),("AMERICAS",(150,100,170)),("GLOBAL",NAVY)]
 x=12
 for name,c in chips:
-    w=tw(name,SB(9))+18; rr([x,106,x+w,122],8,fill=c); text(x+w/2,109,name,SB(9),WHITE,anchor="ma"); x+=w+7
-text(W-12,108,"flat vector \u00b7 original drawings",S(9),MUT,anchor="ra")
+    w=tw(name,SB(9))+18; rr([x,103,x+w,118],7,fill=c); text(x+w/2,106,name,SB(9),WHITE,anchor="ma"); x+=w+7
+text(W-12,105,"flat vector \u00b7 original drawings",S(9),MUT,anchor="ra")
 
 # numbers
 nums=[("5","tankers ablaze, Iran claims"),("48 of 61","seats Eisenkot holds"),("23 hrs","Wall St trading starts"),
       ("58 laps","Abu Dhabi finale"),("227,642","Northern Cyprus voters"),("~$43,300","Bitcoin early Sunday")]
-text(12,127,"THE DAY IN NUMBERS",SB(10),RED)
+text(12,121,"THE DAY IN NUMBERS",SB(10),RED)
 bw=(W-24-5*6)/6
 for i,(big,small) in enumerate(nums):
-    x=12+i*(bw+6); rr([x,141,x+bw,174],6,fill=WHITE,outline=BEIGE,w=1)
-    text(x+bw/2,142,big,RB(16),NAVY,anchor="ma")
-    text(x+bw/2,162,small,S(6.5),MUT,anchor="ma")
+    x=12+i*(bw+6); rr([x,134,x+bw,162],6,fill=WHITE,outline=BEIGE,w=1)
+    text(x+bw/2,135,big,RB(15),NAVY,anchor="ma")
+    text(x+bw/2,154,small,S(6.5),MUT,anchor="ma")
 # utc strip
-d.rectangle([0,178,W,200],fill=NAVY)
-text(12,182,"SUNDAY IN UTC",SB(10),GOLD)
-text(118,183,"05:28 JST Amami quake \u00b7 13:00 F1 finale \u00b7 16:30 GMT north London derby \u00b7 21:00 ET Wall St opens \u00b7 midnight Eisenkot deadline \u00b7 night Gambia result due",S(10),WHITE)
+d.rectangle([0,166,W,186],fill=NAVY)
+text(12,169,"SUNDAY IN UTC",SB(10),GOLD)
+text(118,170,"05:28 JST Amami quake \u00b7 13:00 F1 finale \u00b7 16:30 GMT north London derby \u00b7 21:00 ET Wall St opens \u00b7 midnight Eisenkot deadline \u00b7 night Gambia result due",S(10),WHITE)
 
 # ---------- panels ----------
 # tag, headline, deck, why, veracity, source, banner, color
@@ -75,24 +75,33 @@ P=[
 ("EUROPE \u00b7 CYPRUS","Northern Cyprus votes for parliament","227,642 voters choose a 50-seat parliament and local officials same day, a first.","","SCHEDULED","CNA via Anadolu","227,642",(90,130,180)),
 ]
 
-def illus(i,x,y,w,h,c):
-    # sky band + shared scenery (clouds, hills/buildings, ground) behind every scene
-    rr([x,y,x+w,y+h],5,fill=(226,236,240))
+def illus(i,x,y,w,h,c,clean=False):
+    # sky band + shared scenery behind every scene; clean (small panels) = pale, quiet backdrop
+    rr([x,y,x+w,y+h],5,fill=(233,240,242) if clean else (226,236,240))
     cx,cy=x+w/2,y+h/2
-    d.ellipse([x+8,y+3,x+30,y+12],fill=WHITE); d.ellipse([x+20,y+1,x+44,y+11],fill=WHITE)
-    d.ellipse([x+w-46,y+2,x+w-22,y+11],fill=WHITE); d.ellipse([x+w-34,y+4,x+w-12,y+13],fill=WHITE)
+    if not clean:
+        d.ellipse([x+8,y+3,x+30,y+12],fill=WHITE); d.ellipse([x+20,y+1,x+44,y+11],fill=WHITE)
+        d.ellipse([x+w-46,y+2,x+w-22,y+11],fill=WHITE); d.ellipse([x+w-34,y+4,x+w-12,y+13],fill=WHITE)
     if i in (4,5,6,10,12):  # city skyline
-        for k,bh_ in enumerate((16,24,13,20,15)):
-            bx=x+6+k*(w-12)/5
-            d.rectangle([bx,y+h-6-bh_,bx+(w-12)/5-4,y+h-6],fill=(196,210,220))
-            for r_ in range(2): d.rectangle([bx+4,y+h-4-bh_+r_*7,bx+9,y+h-1-bh_+r_*7],fill=GOLD)
+        if clean:  # three low pale blocks, no lit windows
+            for k,bh_ in enumerate((10,14,9)):
+                bx=x+10+k*(w-20)/3
+                d.rectangle([bx,y+h-5-bh_,bx+(w-20)/3-14,y+h-5],fill=(214,226,232))
+        else:
+            for k,bh_ in enumerate((16,24,13,20,15)):
+                bx=x+6+k*(w-12)/5
+                d.rectangle([bx,y+h-6-bh_,bx+(w-12)/5-4,y+h-6],fill=(196,210,220))
+                for r_ in range(2): d.rectangle([bx+4,y+h-4-bh_+r_*7,bx+9,y+h-1-bh_+r_*7],fill=GOLD)
+    elif clean:  # one pale hill, no trees
+        d.ellipse([x-30,y+h-16,x+w+30,y+h+16],fill=(214,228,196))
     else:  # rolling hills
         d.ellipse([x-30,y+h-22,x+w*0.45,y+h+14],fill=(198,216,178))
         d.ellipse([x+w*0.55,y+h-20,x+w+30,y+h+14],fill=(182,205,162))
-    d.rectangle([x,y+h-5,x+w,y+h],fill=(168,192,150))
-    for tx in (x+12,x+w-16):  # trees at both edges
-        d.rectangle([tx-1,y+h-13,tx+1,y+h-5],fill=(120,84,50))
-        d.ellipse([tx-7,y+h-24,tx+7,y+h-11],fill=OLIVE)
+    d.rectangle([x,y+h-5,x+w,y+h],fill=(196,214,178) if clean else (168,192,150))
+    if not clean:
+        for tx in (x+12,x+w-16):  # trees at both edges
+            d.rectangle([tx-1,y+h-13,tx+1,y+h-5],fill=(120,84,50))
+            d.ellipse([tx-7,y+h-24,tx+7,y+h-11],fill=OLIVE)
     if i==0: # tanker: hull, deck pipes, superstructure, fire, smoke, sea
         d.rectangle([x,y+h-11,x+w,y+h],fill=(90,150,190))
         for k in range(9): d.arc([x+8+k*(w-16)/9,y+h-10,x+30+k*(w-16)/9,y+h-2],0,180,fill=WHITE,width=2)
@@ -139,8 +148,9 @@ def illus(i,x,y,w,h,c):
             d.ellipse([px_-4,y+h-22,px_+4,y+h-14],fill=(240,200,160),outline=INK)
             d.polygon([(px_-6,y+h-4),(px_+6,y+h-4),(px_+3,y+h-14),(px_-3,y+h-14)],fill=TEAL if px_<cx else CORAL)
     elif i==3: # house + water
-        d.rectangle([cx-30,y+16,cx+30,y+h-14],fill=WHITE,outline=INK)
-        d.polygon([(cx-38,y+18),(cx+38,y+18),(cx,y+2)],fill=CORAL)
+        d.rectangle([cx-30,y+(12 if clean else 16),cx+30,y+h-(8 if clean else 14)],fill=WHITE,outline=INK)
+        d.polygon([(cx-38,y+(14 if clean else 18)),(cx+38,y+(14 if clean else 18)),(cx,y+(0 if clean else 2))],fill=CORAL)
+        if clean: d.rectangle([cx-6,y+h-18,cx+6,y+h-8],fill=TEAL)  # door
         for k in range(3):
             yy=y+h-16+k*5
             d.arc([x+8,yy-6,x+70,yy+6],0,180,fill=(70,130,190),width=3)
@@ -150,13 +160,17 @@ def illus(i,x,y,w,h,c):
         for k in range(7): d.line([x+18+k*22,y+2,x+14+k*22,y+10],fill=(70,130,190),width=2)  # rain
         d.rectangle([x,y+h-9,x+w,y+h-5],fill=(90,150,190))  # floodwater
     elif i==4: # exchange + clock
-        d.rectangle([cx-52,y+12,cx+20,y+h-6],fill=WHITE,outline=NAVY)
+        d.rectangle([cx-52,y+(6 if clean else 12),cx+20,y+h-6],fill=WHITE,outline=NAVY)
         for r in range(3):
-            for k in range(4): d.rectangle([cx-46+k*16,y+18+r*11,cx-36+k*16,y+25+r*11],fill=GOLD)
-        d.ellipse([cx+24,y+8,cx+62,y+46],fill=WHITE,outline=NAVY,width=3)
-        d.line([cx+43,y+27,cx+43,y+15],fill=RED,width=3); d.line([cx+43,y+27,cx+53,y+32],fill=NAVY,width=3)
+            for k in range(4): d.rectangle([cx-46+k*16,y+(10 if clean else 18)+r*(8 if clean else 11),cx-36+k*16,y+(15 if clean else 25)+r*(8 if clean else 11)],fill=GOLD)
+        if clean:  # smaller clock that fits the short band, left of the banner
+            d.ellipse([cx+26,y+3,cx+54,y+31],fill=WHITE,outline=NAVY,width=3)
+            d.line([cx+40,y+17,cx+40,y+8],fill=RED,width=3); d.line([cx+40,y+17,cx+48,y+21],fill=NAVY,width=3)
+        else:
+            d.ellipse([cx+24,y+8,cx+62,y+46],fill=WHITE,outline=NAVY,width=3)
+            d.line([cx+43,y+27,cx+43,y+15],fill=RED,width=3); d.line([cx+43,y+27,cx+53,y+32],fill=NAVY,width=3)
         d.ellipse([x+10,y+3,x+24,y+17],fill=GOLD)  # moon: night session
-        d.ellipse([x+16,y+2,x+29,y+16],fill=(226,236,240))
+        d.ellipse([x+16,y+2,x+29,y+16],fill=(233,240,242) if clean else (226,236,240))
         for px_ in (x+26,x+w-24):
             d.ellipse([px_-3,y+h-15,px_+3,y+h-9],fill=(240,200,160),outline=INK)
             d.polygon([(px_-5,y+h-3),(px_+5,y+h-3),(px_+2,y+h-9),(px_-2,y+h-9)],fill=NAVY)
@@ -169,18 +183,23 @@ def illus(i,x,y,w,h,c):
         for k in range(6): d.rectangle([x+8+k*28,y+h-3,x+20+k*28,y+h-1],fill=WHITE)
         for k in range(8): d.ellipse([x+14+k*20,y+4,x+19+k*20,y+9],fill=[RED,TEAL,MUST,CORAL][k%4])  # crowd dots
     elif i==6: # building shake + waves
-        d.rectangle([cx-24,y+8,cx+24,y+h-8],fill=WHITE,outline=INK)
+        d.rectangle([cx-24,y+(3 if clean else 8),cx+24,y+h-(5 if clean else 8)],fill=WHITE,outline=INK)
         for r in range(3):
-            for k in range(3): d.rectangle([cx-17+k*13,y+14+r*11,cx-9+k*13,y+21+r*11],fill=GOLD)
+            for k in range(3): d.rectangle([cx-17+k*13,y+(7 if clean else 14)+r*(8 if clean else 11),cx-9+k*13,y+(12 if clean else 21)+r*(8 if clean else 11)],fill=GOLD)
         for rr_ in (16,26,36): d.arc([cx-rr_-38,cy-rr_,cx-38+rr_,cy+rr_],90,270,fill=RED,width=3)
         d.line([cx+34,y+8,cx+44,y+22,cx+34,y+34],fill=RED,width=3)
         d.polygon([(x+8,y+h-5),(x+34,y+h-5),(x+21,y+h-20)],fill=OLIVE)  # island hill
         d.rectangle([x,y+h-6,x+w,y+h-3],fill=(90,150,190))  # sea
     elif i==7: # stage + mic
         d.rectangle([x+14,y+h-12,x+w-14,y+h-5],fill=NAVY)
-        d.ellipse([cx-11,y+6,cx+11,y+28],fill=(240,200,160),outline=INK)
-        d.polygon([(cx-18,y+h-12),(cx+18,y+h-12),(cx+10,y+28),(cx-10,y+28)],fill=c)
-        d.line([cx+26,y+h-12,cx+20,y+20],fill=INK,width=3); d.ellipse([cx+14,y+10,cx+27,y+23],fill=INK)
+        if clean:  # head + torso both fit the short band
+            d.ellipse([cx-9,y+1,cx+9,y+19],fill=(240,200,160),outline=INK)
+            d.polygon([(cx-16,y+h-5),(cx+16,y+h-5),(cx+9,y+19),(cx-9,y+19)],fill=c)
+            d.line([cx+24,y+h-12,cx+19,y+14],fill=INK,width=3); d.ellipse([cx+13,y+5,cx+25,y+17],fill=INK)
+        else:
+            d.ellipse([cx-11,y+6,cx+11,y+28],fill=(240,200,160),outline=INK)
+            d.polygon([(cx-18,y+h-12),(cx+18,y+h-12),(cx+10,y+28),(cx-10,y+28)],fill=c)
+            d.line([cx+26,y+h-12,cx+20,y+20],fill=INK,width=3); d.ellipse([cx+14,y+10,cx+27,y+23],fill=INK)
         for k in range(6):  # audience heads
             px_=x+22+k*(w-44)/5; d.ellipse([px_-4,y+h-10,px_+4,y+h-2],fill=(240,200,160),outline=INK)
         d.rectangle([x+12,y+4,x+40,y+16],fill=TEAL); d.rectangle([x+w-40,y+4,x+w-12,y+16],fill=CORAL)  # banners
@@ -193,11 +212,18 @@ def illus(i,x,y,w,h,c):
             d.ellipse([px_-4,y+8,px_+4,y+16],fill=(240,200,160),outline=INK)
             d.polygon([(px_-6,y+h-4),(px_+6,y+h-4),(px_+3,y+16),(px_-3,y+16)],fill=TEAL if px_<cx else RED)
     elif i==9: # sun + thermometer
-        d.ellipse([cx-46,y+6,cx-6,y+46],fill=GOLD,outline=CORAL,width=3)
-        for a in range(8):
-            ang=a*math.pi/4; d.line([cx-26+26*math.cos(ang),y+26+26*math.sin(ang),cx-26+34*math.cos(ang),y+26+34*math.sin(ang)],fill=CORAL,width=3)
-        d.rounded_rectangle([cx+24,y+4,cx+38,y+h-14],radius=7,fill=WHITE,outline=INK)
-        d.rectangle([cx+28,y+14,cx+34,y+h-16],fill=RED); d.ellipse([cx+20,y+h-22,cx+42,y+h-2],fill=RED)
+        if clean:  # whole sun + thermometer inside the short band
+            d.ellipse([cx-44,y+4,cx-16,y+32],fill=GOLD,outline=CORAL,width=3)
+            for a in range(8):
+                ang=a*math.pi/4; d.line([cx-30+17*math.cos(ang),y+18+17*math.sin(ang),cx-30+22*math.cos(ang),y+18+22*math.sin(ang)],fill=CORAL,width=3)
+            d.rounded_rectangle([cx+24,y+2,cx+36,y+h-12],radius=6,fill=WHITE,outline=INK)
+            d.rectangle([cx+28,y+9,cx+32,y+h-13],fill=RED); d.ellipse([cx+21,y+h-19,cx+39,y+h-1],fill=RED)
+        else:
+            d.ellipse([cx-46,y+6,cx-6,y+46],fill=GOLD,outline=CORAL,width=3)
+            for a in range(8):
+                ang=a*math.pi/4; d.line([cx-26+26*math.cos(ang),y+26+26*math.sin(ang),cx-26+34*math.cos(ang),y+26+34*math.sin(ang)],fill=CORAL,width=3)
+            d.rounded_rectangle([cx+24,y+4,cx+38,y+h-14],radius=7,fill=WHITE,outline=INK)
+            d.rectangle([cx+28,y+14,cx+34,y+h-16],fill=RED); d.ellipse([cx+20,y+h-22,cx+42,y+h-2],fill=RED)
         d.rectangle([x,y+h-7,x+w,y+h],fill=(226,178,110))  # parched ground
         for k in range(3):
             fx=x+w-30+k*9; d.polygon([(fx,y+h-6),(fx+4,y+h-18),(fx+8,y+h-6)],fill=CORAL)  # bushfire flames
@@ -211,8 +237,8 @@ def illus(i,x,y,w,h,c):
             d.polygon([(px_-5,y+h-3),(px_+5,y+h-3),(px_+2,y+h-10),(px_-2,y+h-10)],fill=NAVY)
             d.rectangle([px_-7,y+3,px_+7,y+11],fill=WHITE,outline=RED)
     elif i==11: # dome + forum table
-        d.pieslice([cx-44,y+2,cx+44,y+58],180,360,fill=TEAL)
-        d.rectangle([cx-44,y+30,cx+44,y+36],fill=NAVY)
+        d.pieslice([cx-44,y+2,cx+44,y+(42 if clean else 58)],180,360,fill=TEAL)
+        d.rectangle([cx-44,y+(20 if clean else 30),cx+44,y+(25 if clean else 36)],fill=NAVY)
         d.ellipse([cx-52,y+h-20,cx+52,y+h-4],fill=BEIGE,outline=INK)
         for k in range(5): d.ellipse([cx-40+k*18,y+h-26,cx-30+k*18,y+h-16],fill=CORAL)
         for k,fc in enumerate((RED,TEAL,MUST)):  # flags
@@ -234,25 +260,25 @@ def card(i,x,y,w,h,hero=False):
     rr([x,y,x+w,y+h],7,fill=WHITE,outline=(216,202,175),w=1)
     d.rectangle([x,y,x+w,y+4],fill=c)
     # number circle
-    d.ellipse([x+6,y+7,x+28,y+29],fill=RED); text(x+17,y+10,str(i+1),SB(11),WHITE,anchor="ma")
-    text(x+33,y+11,tag,SB(8 if hero else 7),c)
-    ih=50 if hero else 34
+    d.ellipse([x+6,y+4,x+27,y+25],fill=RED); text(x+16.5,y+7,str(i+1),SB(11),WHITE,anchor="ma")
+    text(x+32,y+10,tag,SB(8 if hero else 7.5),c)
+    ih=50 if hero else 32; iy=27 if hero else 25
     # clip illustration to its band so shapes never spill onto the headline
     tmp=Image.new("RGB",(int(w-14),ih),(226,236,240)); real=d; d=ImageDraw.Draw(tmp)
-    illus(i,0,0,w-14,ih,c); d=real; img.paste(tmp,(int(x+7),int(y+27)))
+    illus(i,0,0,w-14,ih,c,clean=not hero); d=real; img.paste(tmp,(int(x+7),int(y+iy)))
     # banner
-    by=y+27+ih-13; bw2=tw(banner,SB(9))+14
+    by=y+iy+ih-13; bw2=tw(banner,SB(9))+14
     rr([x+w-7-bw2,by,x+w-7,by+14],3,fill=NAVY); text(x+w-7-bw2/2,by+2,banner,SB(9),GOLD,anchor="ma")
-    ty=y+27+ih+2
-    hf=RB(13.5 if hero else 9.5)
+    ty=y+iy+ih+2
+    hf=RB(13.5 if hero else 10.5)
     hl=wrap(head,hf,w-14)[:2]
-    for j,ln in enumerate(hl): text(x+7,ty+j*(14.5 if hero else 10.5),ln,hf,INK)
-    ty+=len(hl)*(14.5 if hero else 10.5)+1
-    df=S(9.5 if hero else 9)
+    for j,ln in enumerate(hl): text(x+7,ty+j*(14.5 if hero else 12),ln,hf,INK)
+    ty+=len(hl)*(14.5 if hero else 12)+1
+    df=S(9.5)
     dl=wrap(deck,df,w-14)
     maxd=3 if hero or len(hl)>1 else 4
-    for j,ln in enumerate(dl[:maxd]): text(x+7,ty+j*(11 if hero else 10.5),ln,df,(70,68,64))
-    ty+=min(len(dl),maxd)*(11 if hero else 10.5)+2
+    for j,ln in enumerate(dl[:maxd]): text(x+7,ty+j*(11 if hero else 11.5),ln,df,(42,42,46))
+    ty+=min(len(dl),maxd)*(11 if hero else 11.5)+2
     if hero and why:
         text(x+7,ty,"WHY IT MATTERS:",SB(7.5),RED)
         wl=wrap(why,S(8.5),w-14-88)
@@ -261,21 +287,21 @@ def card(i,x,y,w,h,hero=False):
     # veracity + source pinned bottom
     vf=SB(7.5); vw=tw(ver,vf)+10
     rr([x+7,y+h-16,x+7+vw,y+h-4],3,fill=c); text(x+7+vw/2,y+h-14,ver,vf,WHITE,anchor="ma")
-    text(x+12+vw,y+h-14,src,S(7.5),MUT)
+    text(x+12+vw,y+h-14,src,S(8),(84,80,74))
 
 # hero row
-hy=204; hh=172; hw=(W-24-12)/3
+hy=190; hh=172; hw=(W-24-12)/3
 for i in range(3): card(i,12+i*(hw+6),hy,hw,hh,True)
 # grid 2x5
-gy=380; gh=134; gw=(W-24-24)/5
+gy=366; gh=138; gw=(W-24-24)/5
 for r in range(2):
     for k in range(5):
         i=3+r*5+k; card(i,12+k*(gw+6),gy+r*(gh+6),gw,gh,False)
 
 # ---------- bottom: map + also ----------
-by=658; bh=236
+by=652; bh=258
 # map
-mx,my,mw=12,by,336
+mx,my,mw=12,by,306
 rr([mx,my,mx+mw,my+bh],7,fill=SEA,outline=(160,190,205))
 text(mx+8,my+5,"WHERE IT HAPPENED",SB(11),NAVY)
 text(mx+8,my+19,"pins 1-13 are the drawn scenes",S(8),MUT)
@@ -322,6 +348,9 @@ for i,(lon,lat) in enumerate(pins):
         d.ellipse([px-3,py-3,px+3,py+3],fill=RED,outline=WHITE,width=1)  # true centre dot
     d.ellipse([lx-7.5,ly-7.5,lx+7.5,ly+7.5],fill=RED,outline=WHITE,width=2)
     text(lx,ly-5,str(i+1),SB(8 if i<9 else 6.5),WHITE,anchor="ma")
+# subtitle redrawn over the Greenland polygon so it stays fully legible
+d.rectangle([mx+6,my+18,mx+158,my+30],fill=SEA)
+text(mx+8,my+19,"pins 1-13 are the drawn scenes",S(8),MUT)
 
 # also on
 ox=mx+mw+8; ow=W-12-ox
@@ -356,27 +385,27 @@ for col in range(2):
     x=ox+8+col*(colw+8); y=by+25
     for n,place,head,src in also[col*11:(col+1)*11]:
         text(x,y,n,SB(9),RED)
-        # flowing wrap at 8.5px: bold place, regular headline, smaller source
-        toks=[(place+":",SB(8.5),INK)]+[(wd,S(8.5),(60,58,55)) for wd in head.split()]+[(wd,S(7.5),MUT) for wd in f"({src})".split()]
+        # flowing wrap at 9px: bold place, regular headline, smaller source
+        toks=[(place+":",SB(9),INK)]+[(wd,S(9),(38,38,42)) for wd in head.split()]+[(wd,S(8),(84,80,74)) for wd in f"({src})".split()]
         cx_=x+21
         for wd,f,fill in toks:
             ww=tw(wd+" ",f)
-            if cx_+ww>x+colw and cx_>x+21: y+=12.5; cx_=x+21
+            if cx_+ww>x+colw and cx_>x+21: y+=13; cx_=x+21
             text(cx_,y,wd,f,fill); cx_+=ww
-        y+=14.5
+        y+=16
 
 # date check
-dy=900
-rr([12,dy,W-12,dy+48],7,fill=(253,238,236),outline=RED,w=2)
+dy=914
+rr([12,dy,W-12,dy+46],7,fill=(253,238,236),outline=RED,w=2)
 text(20,dy+5,"DATE CHECK",SB(11),RED)
-para(20,dy+21,"Big stories of 4-5 Dec, NOT Sunday news, so left out: Fort Hood firing-squad execution (Sat) \u00b7 Reko Diq mine attack (Sat) \u00b7 US F-16 lost near Hormuz (Fri-Sat) \u00b7 Fujian tunnel fire, 26 dead (Fri) \u00b7 Waltz named press secretary (Fri) \u00b7 Henna UNESCO listing (3 Dec) \u00b7 SpaceX OneWeb launch moved to 7 Dec.",S(9.5),W-40,12,INK,3)
+para(20,dy+20,"Big stories of 4-5 Dec, NOT Sunday news, so left out: Fort Hood firing-squad execution (Sat) \u00b7 Reko Diq mine attack (Sat) \u00b7 US F-16 lost near Hormuz (Fri-Sat) \u00b7 Fujian tunnel fire, 26 dead (Fri) \u00b7 Waltz named press secretary (Fri) \u00b7 Henna UNESCO listing (3 Dec) \u00b7 SpaceX OneWeb launch moved to 7 Dec.",S(9.5),W-40,12,INK,3)
 
 # footer (slim: no empty navy band)
-fy=954
+fy=964
 d.rectangle([0,fy,W,H],fill=NAVY)
-para(14,fy+6,"Every story above happened, was first reported, or is scheduled for Sunday 6 December 2026 (any time zone). Tags: CONFIRMED two or more outlets \u00b7 REPORTED one outlet \u00b7 CLAIM one side, unverified \u00b7 SCHEDULED set for today. Sources on each card. Original drawings.",S(9.5),W-28,12,WHITE,3)
-text(14,H-22,"THE WORLD IN ONE DAY \u00b7 Sunday 6 December 2026 \u00b7 35 stories",SB(10),GOLD)
-text(W-14,H-22,"drawn in code \u00b7 PIL + DejaVu",S(9),(190,205,225),anchor="ra")
+para(14,fy+5,"Every story above happened, was first reported, or is scheduled for Sunday 6 December 2026 (any time zone). Tags: CONFIRMED two or more outlets \u00b7 REPORTED one outlet \u00b7 CLAIM one side, unverified \u00b7 SCHEDULED set for today. Sources on each card. Original drawings.",S(9.5),W-28,11.5,WHITE,3)
+text(14,H-20,"THE WORLD IN ONE DAY \u00b7 Sunday 6 December 2026 \u00b7 35 stories",SB(10),GOLD)
+text(W-14,H-20,"drawn in code \u00b7 PIL + DejaVu",S(9),(190,205,225),anchor="ra")
 
 out=os.path.join(os.path.dirname(os.path.abspath(__file__)),"entry.png")
 img.save(out); print(out,img.size,os.path.getsize(out))
