@@ -218,7 +218,7 @@ continents=[
 for poly in continents:
     d.polygon([proj(lon,lat) for lon,lat in poly],fill=OLIVE,outline=(90,115,60))
 pins=[(56.5,26.5),(35.2,31.8),(-16.6,13.45),(-25.6,37.7),(-74,40.7),(54.6,24.5),(130,29.3),(79.4,13.6),(6.2,46.2),(139.4,-25.9),(35.5,33.9),(51.5,25.3),(33.4,35.2)]
-offsets={0:(13,-9),1:(-13,15),10:(-15,1),11:(-5,13),12:(-13,-11)}  # spread crowded Middle East pins
+offsets={0:(13,-9),1:(-13,15),8:(-11,-7),10:(-15,1),11:(-5,13),12:(-2,-13)}  # spread crowded Middle East pins
 for i,(lon,lat) in enumerate(pins):
     px,py=proj(lon,lat); dx,dy=offsets.get(i,(0,0)); px+=dx; py+=dy
     d.ellipse([px-13,py-9,px+13,py+9],fill=OLIVE)  # land under pin centre
