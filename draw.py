@@ -55,7 +55,7 @@ rrect([bx,8,1006,40],6,(24,54,90),(240,205,130),1)
 d.text((bx+12,12),"34 DATED STORIES",font=F(BOLD,13),fill=WHITE)
 d.text((bx+38,27),"Midday edition",font=F(SANS,10),fill=(200,214,232))
 d.text((18,30),"Sunday 6 December 2026",font=F(SERIFB,44),fill=WHITE)
-d.text((20,84),"Hamas chief struck  ·  Gambia counts marbles  ·  Eisenkot's midnight deadline  ·  Hadjar leads the F1 finale",
+d.text((20,84),"Hamas chief struck  ·  Gambia counts marbles  ·  Eisenkot's midnight deadline  ·  Hadjar on pole for the F1 finale",
        font=F(SERIF,14),fill=(238,228,205))
 
 # ---------- RED UTC STRIP ----------
@@ -90,6 +90,16 @@ def _scene_body(n,x,y,w,h):
             for wy in range(int(y+h-bh+7),int(y+h-6),12):
                 for wx in range(int(bx+5),int(bx+bw-6),11):
                     if (wx+wy)%3: d.rectangle([wx,wy,wx+5,wy+6],fill=(250,214,120))
+        # rooftop tanks, cracked facade, rubble and smoke for depth
+        for tx in (x+18,x+w*0.42,x+w-52):
+            d.rectangle([tx,y+6,tx+14,y+14],fill=(38,48,78),outline=(16,22,40))
+            d.line([tx,y+6,tx+14,y+6],fill=(120,140,180),width=2)
+        d.line([x+w*0.30,y+18,x+w*0.36,y+34,x+w*0.32,y+50],fill=(16,22,40),width=2)
+        d.rectangle([x,y+h-5,x+w,y+h],fill=(30,38,62))
+        for rx in range(int(x+8),int(x+w-10),18):
+            d.polygon([(rx,y+h-3),(rx+7,y+h-10),(rx+14,y+h-3)],fill=(86,98,128),outline=(16,22,40))
+        for sx,sy,sr in [(0.66,10,9),(0.73,6,12),(0.81,11,8)]:
+            d.ellipse([x+w*sx-sr,y+sy-sr//2,x+w*sx+sr,y+sy+sr//2],fill=(110,118,140))
         ex,ey=x+w*0.62,y+h*0.34
         for a in range(12):
             ang=a*math.pi/6; r1=8; r2=30 if a%2 else 20
@@ -100,7 +110,11 @@ def _scene_body(n,x,y,w,h):
         cols=[(30,140,70),(205,45,45),(235,185,30)]
         for i,c in enumerate(cols):
             bx=x+18+i*(w-36)/3; bw=(w-52)/3
+            d.ellipse([bx+2,y+h-11,bx+bw+5,y+h-2],fill=(214,192,150))  # drum shadow
             d.rectangle([bx,y+h-52,bx+bw,y+h-6],fill=c,outline=INK,width=2)
+            d.rectangle([bx+5,y+h-48,bx+10,y+h-10],fill=(255,255,255))  # sheen
+            d.line([bx+3,y+h-38,bx+bw-3,y+h-38],fill=INK,width=1)
+            d.line([bx+3,y+h-16,bx+bw-3,y+h-16],fill=INK,width=1)
             d.ellipse([bx,y+h-60,bx+bw,y+h-44],fill=WHITE,outline=INK,width=2)
             d.ellipse([bx+bw/2-6,y+h-57,bx+bw/2+6,y+h-45],fill=INK)
             for j in range(4):
@@ -112,7 +126,12 @@ def _scene_body(n,x,y,w,h):
         for i in range(6):
             bx=x+24+i*22
             d.rectangle([bx,y+30,bx+11,y+h-14],fill=(240,234,218),outline=(120,110,90))
+            d.rectangle([bx-2,y+38,bx+13,y+43],fill=(205,190,155),outline=(120,110,90))  # capital
+            d.rectangle([bx-2,y+h-19,bx+13,y+h-14],fill=(205,190,155),outline=(120,110,90))  # base
+            d.line([bx+8,y+45,bx+8,y+h-20],fill=(190,178,150),width=2)  # column shading
+        d.rectangle([x+12,y+h-12,x+w-66,y+h-8],fill=(150,138,112),outline=(120,110,90))  # step
         d.polygon([(x+12,y+32),(x+w-78,y+32),(x+(w-66)/2,y+12)],fill=(170,150,110),outline=INK)
+        d.polygon([(x+30,y+29),(x+w-96,y+29),(x+(w-66)/2,y+17)],outline=(120,100,70),width=2)
         d.rectangle([x+16,y+30,x+w-70,y+38],fill=(200,180,140),outline=INK)
         kx,ky=x+w-42,y+36
         d.ellipse([kx-26,ky-26,kx+26,ky+26],fill=WHITE,outline=NAVY,width=3)
@@ -126,11 +145,15 @@ def _scene_body(n,x,y,w,h):
             d.rectangle([bx+8,by-12,bx+bw-16,by],fill=(150,60,45),outline=INK)
             d.rectangle([bx+bw-20,by-24,bx+bw-8,by],fill=WHITE,outline=INK)
             fx=bx+bw/2
+            for sx,sy,sr in [(11,-25,7),(19,-30,9),(28,-33,7)]:  # smoke plume drifting right
+                d.ellipse([fx+sx-sr,by+sy-sr//2,fx+sx+sr,by+sy+sr//2],fill=(105,112,125))
             d.polygon([(fx-10,by-12),(fx,by-38),(fx+4,by-20),(fx+11,by-12)],fill=(245,120,30),outline=RED)
             d.polygon([(fx-5,by-12),(fx,by-27),(fx+6,by-12)],fill=(255,205,70))
+            d.line([bx+8,by+20,bx+bw-8,by+20],fill=(120,180,205),width=2)  # hull reflection
         for i in range(6):
             wx=x+10+i*(w-20)/6
             d.arc([wx,y+h-14,wx+26,y+h-2],0,180,fill=WHITE,width=2)
+            d.arc([wx+12,y+h-22,wx+34,y+h-12],0,180,fill=(170,220,240),width=2)
     elif n==5:
         d.rectangle([x,y+h-12,x+w,y+h],fill=(60,64,80))
         for i in range(5): d.rectangle([x+8+i*38,y+h-8,x+28+i*38,y+h-5],fill=WHITE)
@@ -253,16 +276,16 @@ heroes=[
   "IRGC says explosions hit crude carriers on an 'unauthorised route' Saturday; AP could not verify.",
   "A fifth of world oil transits Hormuz.","IRGC via IRNA · AP","CLAIM",CORAL),
 ]
-hw=(988-3*8)/4; hy=190; hh=198
+hw=(988-3*10)/4; hy=190; hh=194
 for i,(n,tag,head,deck,why,src,pilltxt,accent) in enumerate(heroes):
-    x=18+i*(hw+8)
+    x=18+i*(hw+10)
     rrect([x,hy,x+hw,hy+hh],7,WHITE,LINE,1)
-    scene(n,x+5,hy+5,hw-10,60)
+    scene(n,x+5,hy+5,hw-10,48)
     num_circle(x+18,hy+18,n,13)
-    yy=hy+69
-    d.text((x+10,yy),tag,font=F(BOLD,9),fill=accent if accent!=MUSTARD else (170,125,20)); yy+=13
-    yy=block(x+10,yy,head,F(BOLD,15),hw-20,16,NAVY,2)
-    yy=block(x+10,yy+1,deck,F(SANS,10.5),hw-20,12,INK,4)
+    yy=hy+57
+    d.text((x+10,yy),tag,font=F(BOLD,9.5),fill=accent if accent!=MUSTARD else (170,125,20)); yy+=13
+    yy=block(x+10,yy,head,F(BOLD,16.5),hw-20,18,NAVY,2)
+    yy=block(x+10,yy+1,deck,F(SANS,11),hw-20,13,INK,4)
     wy=hy+hh-42
     d.line([x+10,wy-4,x+hw-10,wy-4],fill=LINE,width=1)
     d.text((x+10,wy),"WHY IT MATTERS  ",font=F(BOLD,8.5),fill=RED)
@@ -285,17 +308,17 @@ small=[
  (13,"QATAR · DIPLOMACY","Doha Forum closes Sunday","24th forum ends after drawing an expected 6,750 participants from 126 countries.","Doha Forum","TODAY"),
  (14,"AUSTRALIA · WEATHER","Inland bakes above 40C","Birdsville forecast 45C Sunday as severe heatwave grips mainland; cool change Monday.","ABC · BOM","OFFICIAL"),
 ]
-sw=(988-4*7)/5; sh=128
+sw=(988-4*9)/5; sh=127
 for i,(n,tag,head,deck,src,pilltxt) in enumerate(small):
     row,col=divmod(i,5)
-    x=18+col*(sw+7); y=392+row*(sh+7)
+    x=18+col*(sw+9); y=392+row*(sh+7)
     rrect([x,y,x+sw,y+sh],6,WHITE,LINE,1)
-    scene(n,x+4,y+4,sw-8,30)
+    scene(n,x+4,y+4,sw-8,26)
     num_circle(x+15,y+15,n,11)
-    yy=y+38
+    yy=y+34
     d.text((x+8,yy),tag,font=F(BOLD,8.5),fill=TEAL); yy+=11
-    yy=block(x+8,yy,head,F(BOLD,12.5),sw-16,14,NAVY,2)
-    yy=block(x+8,yy+1,deck,F(SANS,9.5),sw-16,11.5,INK,3)
+    yy=block(x+8,yy,head,F(BOLD,14),sw-16,15,NAVY,2)
+    yy=block(x+8,yy+1,deck,F(SANS,10),sw-16,11.5,INK,3)
     fy=y+sh-15
     d.text((x+8,fy),src,font=F(SANS,8.5),fill=GREY)
     pill(x+sw-6,fy-1,pilltxt,NAVY)
@@ -309,7 +332,8 @@ d.text((mx+mw-104,by+9),"pins 1–14",font=F(SANS,9.5),fill=GREY)
 mapx,mapy,mapw,maph=mx+8,by+28,mw-16,168
 d.rectangle([mapx,mapy,mapx+mapw,mapy+maph],fill=SEA,outline=LINE)
 def proj(lon,lat):
-    return (mapx+(lon+168)/348*mapw, mapy+(76-lat)/138*maph)
+    # padded ranges so Alaska and the South American tip sit inside the box
+    return (mapx+(lon+172)/354*mapw, mapy+(78-lat)/140*maph)
 continents=[
  [(-168,66),(-140,70),(-125,72),(-110,68),(-95,69),(-85,66),(-80,73),(-70,62),(-65,50),(-70,44),(-74,40),(-76,35),(-81,31),(-81,26),(-84,30),(-90,29),(-97,26),(-97,22),(-94,18),(-87,15),(-83,9),(-79,9),(-83,15),(-90,14),(-95,16),(-105,20),(-110,24),(-114,29),(-117,33),(-122,37),(-124,46),(-130,54),(-150,60),(-165,60)],
  [(-79,9),(-72,12),(-64,10),(-52,5),(-44,-3),(-35,-8),(-39,-15),(-48,-26),(-52,-33),(-58,-39),(-65,-45),(-68,-52),(-71,-54),(-74,-50),(-73,-40),(-71,-30),(-70,-20),(-75,-15),(-80,-5),(-80,1)],
@@ -330,13 +354,14 @@ for n,(lon,lat) in pins.items():
     d.ellipse([px-7,py-7,px+7,py+7],fill=RED,outline=WHITE,width=1)
     f=F(BOLD,8 if n<10 else 7)
     d.text((px-tw(str(n),f)/2,py-5),str(n),font=f,fill=WHITE)
-ix,iy,iw,ih=mapx+4,mapy+maph-76,158,72
+# inset sits over the South Atlantic / southern Africa so South America stays whole
+ix,iy,iw,ih=mapx+124,mapy+maph-76,136,72
 d.rectangle([ix,iy,ix+iw,iy+ih],fill=(250,246,232),outline=NAVY,width=2)
 d.text((ix+6,iy+3),"LEVANT & GULF",font=F(BOLD,9),fill=NAVY)
-d.polygon([(ix+8,iy+18),(ix+52,iy+14),(ix+78,iy+22),(ix+104,iy+30),(ix+128,iy+26),(ix+150,iy+34),
-           (ix+146,iy+52),(ix+118,iy+66),(ix+70,iy+68),(ix+30,iy+58),(ix+12,iy+40)],fill=OLIVE,outline=(90,115,65))
-d.ellipse([ix+22,iy+16,ix+40,iy+24],fill=OLIVE,outline=(90,115,65))
-inset_pins={10:(ix+31,iy+20),1:(ix+34,iy+38),3:(ix+46,iy+34),13:(ix+112,iy+42),5:(ix+128,iy+38),4:(ix+140,iy+30)}
+d.polygon([(ix+7,iy+18),(ix+45,iy+14),(ix+67,iy+22),(ix+90,iy+30),(ix+110,iy+26),(ix+129,iy+34),
+           (ix+126,iy+52),(ix+102,iy+66),(ix+60,iy+68),(ix+26,iy+58),(ix+10,iy+40)],fill=OLIVE,outline=(90,115,65))
+d.ellipse([ix+19,iy+16,ix+34,iy+24],fill=OLIVE,outline=(90,115,65))
+inset_pins={10:(ix+27,iy+20),1:(ix+29,iy+38),3:(ix+40,iy+34),13:(ix+96,iy+42),5:(ix+110,iy+38),4:(ix+121,iy+30)}
 for n,(px,py) in inset_pins.items():
     d.ellipse([px-7,py-7,px+7,py+7],fill=RED,outline=WHITE,width=1)
     f=F(BOLD,8 if n<10 else 7)
