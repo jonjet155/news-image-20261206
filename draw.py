@@ -1,411 +1,411 @@
 #!/usr/bin/env python3
-"""Sunday 6 December 2026 - The World in One Day. Flat 2D vector, PIL+DejaVu."""
+"""Sunday 6 December 2026 — The World in One Day. Original flat vector art in code."""
 from PIL import Image, ImageDraw, ImageFont
-import math, textwrap, os
+import math, os
 
-W=H=1024
-BG=(250,243,227); NAVY=(18,38,71); GOLD=(232,176,75); RED=(198,48,49)
-TEAL=(31,122,122); MUST=(222,164,52); CORAL=(224,102,74); BEIGE=(238,220,190)
-OLIVE=(126,150,84); SEA=(188,216,228); INK=(32,34,40); MUT=(105,100,92); WHITE=(255,253,247)
-FD="/usr/share/fonts/truetype/dejavu/"
-def F(n,s): return ImageFont.truetype(FD+n,s)
-SB=lambda s:F("DejaVuSans-Bold.ttf",s); S=lambda s:F("DejaVuSans.ttf",s)
-RB=lambda s:F("DejaVuSerif-Bold.ttf",s); R=lambda s:F("DejaVuSerif.ttf",s)
+W = H = 1024
+FD = "/usr/share/fonts/truetype/dejavu/"
+def F(name, size):
+    return ImageFont.truetype(FD + name, size)
+SANS = "DejaVuSans.ttf"; BOLD = "DejaVuSans-Bold.ttf"
+SERIF = "DejaVuSerif.ttf"; SERIFB = "DejaVuSerif-Bold.ttf"
 
-img=Image.new("RGB",(W,H),BG); d=ImageDraw.Draw(img)
-def rr(box,r,fill=None,outline=None,w=1): d.rounded_rectangle(box,radius=r,fill=fill,outline=outline,width=w)
-def tw(t,f): return d.textlength(t,font=f)
-def wrap(t,f,maxw):
-    words=t.split(); lines=[]; cur=""
-    for wd in words:
-        trial=(cur+" "+wd).strip()
-        if tw(trial,f)<=maxw or not cur: cur=trial
-        else: lines.append(cur); cur=wd
+CREAM=(247,241,227); NAVY=(16,36,62); INK=(28,34,44); RED=(198,40,40)
+CORAL=(232,106,78); MUSTARD=(222,164,38); TEAL=(18,130,130); WHITE=(255,255,252)
+GREY=(92,98,108); LINE=(196,186,166); OLIVE=(126,150,92); SEA=(186,216,226)
+
+img = Image.new("RGB",(W,H),CREAM)
+d = ImageDraw.Draw(img)
+
+def tw(text,font):
+    b=d.textbbox((0,0),text,font=font); return b[2]-b[0]
+def wrap(text,font,maxw):
+    words=text.split(); lines=[]; cur=""
+    for w in words:
+        t=(cur+" "+w).strip()
+        if tw(t,font)<=maxw or not cur: cur=t
+        else: lines.append(cur); cur=w
     if cur: lines.append(cur)
     return lines
-def text(x,y,t,f,fill=INK,anchor=None): d.text((x,y),t,font=f,fill=fill,anchor=anchor)
-def para(x,y,t,f,maxw,lh,fill=INK,maxlines=9):
-    for i,ln in enumerate(wrap(t,f,maxw)[:maxlines]): text(x,y+i*lh,ln,f,fill)
-    return y+min(len(wrap(t,f,maxw)),maxlines)*lh
+def block(x,y,text,font,maxw,lh,color=INK,maxlines=None):
+    lines=wrap(text,font,maxw)
+    if maxlines and len(lines)>maxlines:
+        print("OVERFLOW",text[:60],len(lines),">",maxlines)
+    for ln in lines[:maxlines] if maxlines else lines:
+        d.text((x,y),ln,font=font,fill=color); y+=lh
+    return y
+def rrect(box,r,fill,outline=None,width=1):
+    d.rounded_rectangle(box,radius=r,fill=fill,outline=outline,width=width)
+def pill(x_right,y,text,fill):
+    f=F(BOLD,9); w=tw(text,f)+14
+    rrect([x_right-w,y,x_right,y+16],8,fill)
+    d.text((x_right-w+7,y+3),text,font=f,fill=WHITE)
+    return w
+def num_circle(x,y,n,r=13):
+    d.ellipse([x-r,y-r,x+r,y+r],fill=RED,outline=WHITE,width=2)
+    f=F(BOLD,13 if n<10 else 11)
+    d.text((x-tw(str(n),f)/2,y-8),str(n),font=f,fill=WHITE)
 
-# ---------- masthead ----------
-d.rectangle([0,0,W,100],fill=NAVY)
-text(16,8,"THE WORLD IN ONE DAY \u00b7 ONE PICTURE",SB(11),GOLD)
-t="35 STORIES \u00b7 11 REGIONS \u00b7 DATE-CHECKED"; text(W-16-tw(t,SB(11)),8,t,SB(11),GOLD)
-text(16,24,"Sunday 6 December 2026",RB(40),WHITE)
-text(16,72,"Iran claims five tankers ablaze in Hormuz \u00b7 Israel's coalition deadline \u00b7 Gambia counts its marbles",R(13),(214,224,240))
-text(W-16,74,"No. 6 Dec",SB(11),GOLD,anchor="ra")
+# ---------- MASTHEAD ----------
+d.rectangle([0,0,W,108],fill=NAVY)
+d.rectangle([0,108,W,112],fill=MUSTARD)
+d.text((18,10),"THE WORLD IN ONE DAY  ·  EVERY STORY DATED 6 DEC 2026",font=F(BOLD,12),fill=(240,205,130))
+bx=846
+rrect([bx,8,1006,40],6,(24,54,90),(240,205,130),1)
+d.text((bx+12,12),"34 DATED STORIES",font=F(BOLD,13),fill=WHITE)
+d.text((bx+38,27),"Midday edition",font=F(SANS,10),fill=(200,214,232))
+d.text((18,30),"Sunday 6 December 2026",font=F(SERIFB,44),fill=WHITE)
+d.text((20,84),"Hamas chief struck  ·  Gambia counts marbles  ·  Eisenkot's midnight deadline  ·  Hadjar leads the F1 finale",
+       font=F(SERIF,14),fill=(238,228,205))
 
-# region chips
-chips=[("MIDDLE EAST",CORAL),("EUROPE",TEAL),("AFRICA",MUST),("ASIA",(90,130,180)),("OCEANIA",(110,160,90)),("AMERICAS",(150,100,170)),("GLOBAL",NAVY)]
-x=12
-for name,c in chips:
-    w=tw(name,SB(9))+18; rr([x,103,x+w,118],7,fill=c); text(x+w/2,106,name,SB(9),WHITE,anchor="ma"); x+=w+7
-text(W-12,105,"flat vector \u00b7 original drawings",S(9),MUT,anchor="ra")
+# ---------- RED UTC STRIP ----------
+d.rectangle([0,112,W,136],fill=RED)
+strip="SUNDAY IN UTC   overnight Gaza strike  ·  10:00 Gambia 64% counted  ·  13:00 F1 lights out  ·  14:00 Chess Game 10  ·  16:30 Spurs–Arsenal  ·  21:59 Eisenkot deadline"
+f=F(BOLD,10.5)
+print("strip width",tw(strip,f))
+d.text(((W-tw(strip,f))/2,117),strip,font=f,fill=WHITE)
 
-# numbers
-nums=[("5","tankers ablaze, Iran claims"),("48 of 61","seats Eisenkot holds"),("23 hrs","Wall St trading starts"),
-      ("58 laps","Abu Dhabi finale"),("227,642","Northern Cyprus voters"),("~$43,300","Bitcoin early Sunday")]
-text(12,121,"THE DAY IN NUMBERS",SB(10),RED)
-bw=(W-24-5*6)/6
+# ---------- BIG NUMBERS ----------
+nums=[("4 / 9","killed / wounded, Gaza City"),("49.9%","Barrow share, 64% counted"),
+      ("48/61","Eisenkot seats needed"),("5","tankers ablaze, Iran claims"),
+      ("227,642","Cyprus voters, 50 seats"),("58","laps, F1 finale 13:00 UTC")]
+nw=(988-5*8)/6
 for i,(big,small) in enumerate(nums):
-    x=12+i*(bw+6); rr([x,134,x+bw,162],6,fill=WHITE,outline=BEIGE,w=1)
-    text(x+bw/2,135,big,RB(15),NAVY,anchor="ma")
-    text(x+bw/2,154,small,S(6.5),MUT,anchor="ma")
-# utc strip
-d.rectangle([0,166,W,186],fill=NAVY)
-text(12,169,"SUNDAY IN UTC",SB(10),GOLD)
-text(118,170,"05:28 JST Amami quake \u00b7 13:00 F1 finale \u00b7 16:30 GMT north London derby \u00b7 21:00 ET Wall St opens \u00b7 midnight Eisenkot deadline \u00b7 night Gambia result due",S(10),WHITE)
+    x=18+i*(nw+8); y=142
+    rrect([x,y,x+nw,y+42],6,WHITE,LINE,1)
+    d.rectangle([x,y,x+5,y+42],fill=[RED,TEAL,MUSTARD,CORAL,TEAL,RED][i])
+    d.text((x+12,y+3),big,font=F(BOLD,21),fill=NAVY)
+    block(x+12,y+27,small,F(SANS,9),nw-16,10,GREY,1)
 
-# ---------- panels ----------
-# tag, headline, deck, why, veracity, source, banner, color
-P=[
-("MIDDLE EAST \u00b7 HORMUZ","Iran says five oil tankers are on fire in Hormuz","The IRGC said five tankers exploded during ship-to-ship crude transfers on Saturday evening; AP could not verify it. Indian tanker Desh Viraat's 33 crew are safe.","A fifth of the world's oil moves through the strait.","CLAIM","IRGC via Al Jazeera, AP","5 TANKERS",CORAL),
-("MIDDLE EAST \u00b7 ISRAEL","Eisenkot's deadline to form a government ends tonight","His bloc holds 48 of the 61 seats needed; six of Bennett's lawmakers broke away to deal with him directly. Mandate expires at midnight.","Failure lets the president pick another candidate.","SCHEDULED","Al Jazeera","48 / 61 SEATS",TEAL),
-("AFRICA \u00b7 THE GAMBIA","Gambia counts its marbles: result due","Voters dropped marbles into candidate drums on Saturday; Barrow seeks a third term against Darboe and Bensouda. Final result expected Sunday night.","No run-off: most marbles wins outright.","SCHEDULED","AP, Reuters","MARBLES IN",MUST),
-("EUROPE \u00b7 AZORES","Flash floods sweep cars through Azores streets","Torrential rain hit Sao Miguel Saturday: 13 lightly hurt, 102 incidents, cars swept down streets.","","REPORTED","SRPCBA via RTP/Lusa","102 INCIDENTS",(90,130,180)),
-("MARKETS \u00b7 NEW YORK","Wall Street starts 23-hour trading tonight","Nasdaq, NYSE Arca, Cboe, MEMX, 24X open night session 9pm ET Sunday; NYSE stays put.","","SCHEDULED","Reuters","23 HOURS",NAVY),
-("SPORT \u00b7 ABU DHABI","Formula 1 ends its 2026 season at Yas Marina","Hadjar starts from his first pole; Piastri fifth. The 58-lap finale starts 13:00 UTC under lights.","","SCHEDULED","FIA, Formula1.com","58 LAPS",RED),
-("ASIA \u00b7 JAPAN","M4.6 quake near Amami islands at 05:28","The 74km-deep quake struck NNE of Tatsugo early Sunday JST; no damage reported.","","CONFIRMED","USGS","M4.6",(150,100,170)),
-("ASIA \u00b7 INDIA","Modi addresses India's police chiefs in Tirupati","The PM joins the final day of the 61st conference of police chiefs at IISER Tirupati on Sunday.","","SCHEDULED","PIB","61ST CONF.",CORAL),
-("SPORT \u00b7 GENEVA","Game 10 of the world chess title match","Challenger Sindarov leads champion Gukesh 5.5-3.5; first to 7.5 points takes the crown.","","SCHEDULED","FIDE","5.5 - 3.5",TEAL),
-("OCEANIA \u00b7 AUSTRALIA","Australia bakes above 40C","Sunday heat tops 40C in parts of the country, with Birdsville forecast 46C; Tasmanian crews battle east-coast fires.","","CONFIRMED","ABC News","46C",MUST),
-("MIDDLE EAST \u00b7 BEIRUT","Hezbollah vows more protests in Beirut","Chief Qassem vowed Saturday to escalate after four days of blockades over the explosives case.","","REPORTED","Reuters","4 DAYS",CORAL),
-("DIPLOMACY \u00b7 DOHA","Doha Forum wraps up on US-Iran mediation","24th forum closes Sunday; Qatar says US-Iran terms still go via mediators, incl. Oman, Pakistan.","","SCHEDULED","Al Jazeera, QNA","24TH FORUM",TEAL),
-("EUROPE \u00b7 CYPRUS","Northern Cyprus votes for parliament","227,642 voters choose a 50-seat parliament and local officials same day, a first.","","SCHEDULED","CNA via Anadolu","227,642",(90,130,180)),
-]
+# ---------- SCENES ----------
+def _scene_body(n,x,y,w,h):
+    bgs={1:(24,34,64),2:(252,240,205),3:(214,232,240),4:(170,212,226),5:(36,44,74),
+         6:(200,224,238),7:(170,205,220),8:(226,222,210),9:(165,210,228),10:(250,238,205),
+         11:(30,42,72),12:(238,226,200),13:(250,232,200),14:(252,226,170)}
+    d.rectangle([x,y,x+w,y+h],fill=bgs[n])
+    if n==1:
+        for i,(bw,bh) in enumerate([(34,52),(28,68),(38,44),(30,60),(36,50)]):
+            bx=x+10+i*(w-20)/5
+            d.rectangle([bx,y+h-bh,bx+bw,y+h],fill=(52,64,96),outline=(16,22,40))
+            for wy in range(int(y+h-bh+7),int(y+h-6),12):
+                for wx in range(int(bx+5),int(bx+bw-6),11):
+                    if (wx+wy)%3: d.rectangle([wx,wy,wx+5,wy+6],fill=(250,214,120))
+        ex,ey=x+w*0.62,y+h*0.34
+        for a in range(12):
+            ang=a*math.pi/6; r1=8; r2=30 if a%2 else 20
+            d.line([ex+math.cos(ang)*r1,ey+math.sin(ang)*r1,ex+math.cos(ang)*r2,ey+math.sin(ang)*r2],fill=(255,170,40),width=4)
+        d.ellipse([ex-13,ey-13,ex+13,ey+13],fill=(255,205,70),outline=CORAL,width=3)
+        d.ellipse([x+w-34,y+8,x+w-16,y+26],fill=(245,240,215))
+    elif n==2:
+        cols=[(30,140,70),(205,45,45),(235,185,30)]
+        for i,c in enumerate(cols):
+            bx=x+18+i*(w-36)/3; bw=(w-52)/3
+            d.rectangle([bx,y+h-52,bx+bw,y+h-6],fill=c,outline=INK,width=2)
+            d.ellipse([bx,y+h-60,bx+bw,y+h-44],fill=WHITE,outline=INK,width=2)
+            d.ellipse([bx+bw/2-6,y+h-57,bx+bw/2+6,y+h-45],fill=INK)
+            for j in range(4):
+                mx=bx+8+j*13; my=y+h-34+(j%2)*12
+                d.ellipse([mx,my,mx+9,my+9],fill=WHITE,outline=INK)
+        d.line([x+8,y+h-6,x+w-8,y+h-6],fill=INK,width=2)
+    elif n==3:
+        d.rectangle([x+16,y+h-14,x+w-70,y+h-8],fill=(120,110,90))
+        for i in range(6):
+            bx=x+24+i*22
+            d.rectangle([bx,y+30,bx+11,y+h-14],fill=(240,234,218),outline=(120,110,90))
+        d.polygon([(x+12,y+32),(x+w-78,y+32),(x+(w-66)/2,y+12)],fill=(170,150,110),outline=INK)
+        d.rectangle([x+16,y+30,x+w-70,y+38],fill=(200,180,140),outline=INK)
+        kx,ky=x+w-42,y+36
+        d.ellipse([kx-26,ky-26,kx+26,ky+26],fill=WHITE,outline=NAVY,width=3)
+        d.line([kx,ky,kx,ky-18],fill=NAVY,width=3); d.line([kx,ky,kx-13,ky+4],fill=RED,width=3)
+        d.ellipse([kx-3,ky-3,kx+3,ky+3],fill=RED)
+    elif n==4:
+        d.rectangle([x,y+h-26,x+w,y+h],fill=(40,120,160))
+        for i in range(3):
+            bx=x+12+i*(w-24)/3; bw=(w-40)/3; by=y+h-38
+            d.polygon([(bx,by),(bx+bw,by),(bx+bw-8,by+16),(bx+8,by+16)],fill=(70,80,95),outline=INK)
+            d.rectangle([bx+8,by-12,bx+bw-16,by],fill=(150,60,45),outline=INK)
+            d.rectangle([bx+bw-20,by-24,bx+bw-8,by],fill=WHITE,outline=INK)
+            fx=bx+bw/2
+            d.polygon([(fx-10,by-12),(fx,by-38),(fx+4,by-20),(fx+11,by-12)],fill=(245,120,30),outline=RED)
+            d.polygon([(fx-5,by-12),(fx,by-27),(fx+6,by-12)],fill=(255,205,70))
+        for i in range(6):
+            wx=x+10+i*(w-20)/6
+            d.arc([wx,y+h-14,wx+26,y+h-2],0,180,fill=WHITE,width=2)
+    elif n==5:
+        d.rectangle([x,y+h-12,x+w,y+h],fill=(60,64,80))
+        for i in range(5): d.rectangle([x+8+i*38,y+h-8,x+28+i*38,y+h-5],fill=WHITE)
+        by=y+h-30
+        d.polygon([(x+18,by),(x+70,by-6),(x+96,by-20),(x+128,by-20),(x+146,by-4),(x+w-14,by)],fill=CORAL,outline=INK)
+        d.rectangle([x+14,by-22,x+30,by-2],fill=NAVY,outline=INK)
+        d.rectangle([x+w-34,by-8,x+w-12,by-2],fill=NAVY)
+        d.ellipse([x+98,by-30,x+122,by-14],fill=(250,210,60),outline=INK,width=2)
+        for wx in (x+42,x+w-52):
+            d.ellipse([wx,by-4,wx+30,by+26],fill=(18,18,22),outline=WHITE,width=2)
+            d.ellipse([wx+9,by+5,wx+21,by+17],fill=(170,175,185))
+    elif n==6:
+        for i,(mx,mh) in enumerate([(0,30),(55,26),(105,32)]):
+            d.polygon([(x+mx,y+h),(x+mx+62,y+h-mh),(x+mx+124,y+h)],fill=(140,105,80) if i%2 else (165,130,95),outline=INK)
+            d.polygon([(x+mx+48,y+h-mh+8),(x+mx+62,y+h-mh),(x+mx+76,y+h-mh+8),(x+mx+66,y+h-mh+13),(x+mx+57,y+h-mh+12)],fill=WHITE)
+        d.ellipse([x+w-36,y+5,x+w-16,y+25],fill=(250,205,70),outline=MUSTARD)
+    elif n==7:
+        for i in range(3):
+            hx=x+16+i*58
+            d.rectangle([hx,y+12,hx+34,y+30],fill=WHITE,outline=INK)
+            d.polygon([(hx-3,y+13),(hx+17,y+2),(hx+37,y+13)],fill=CORAL,outline=INK)
+        d.rectangle([x,y+h-18,x+w,y+h],fill=(45,130,175))
+        for r in range(2):
+            for i in range(5):
+                wx=x+6+i*38
+                d.arc([wx,y+h-22+r*9,wx+32,y+h-8+r*9],0,180,fill=WHITE,width=3)
+        for i in range(8):
+            rx=x+12+i*22; d.line([rx,y+2,rx-5,y+14],fill=(70,120,170),width=2)
+    elif n==8:
+        d.rectangle([x+18,y+h-26,x+110,y+h],fill=(150,145,135),outline=INK)
+        d.rectangle([x+92,y+h-40,x+106,y+h],fill=(120,115,105),outline=INK)
+        d.polygon([(x+70,y+h-26),(x+82,y+h-44),(x+90,y+h-30),(x+96,y+h-26)],fill=(245,120,30),outline=RED)
+        dx,dy=x+w-52,y+16
+        d.rectangle([dx-14,dy-5,dx+14,dy+5],fill=NAVY)
+        for ox,oy in [(-22,-10),(22,-10),(-22,10),(22,10)]:
+            d.line([dx,dy,dx+ox,dy+oy],fill=NAVY,width=3)
+            d.ellipse([dx+ox-9,dy+oy-3,dx+ox+9,dy+oy+3],outline=NAVY,width=2)
+        d.line([dx-8,dy+8,x+88,y+h-36],fill=RED,width=1)
+    elif n==9:
+        d.rectangle([x,y+h-14,x+w,y+h],fill=(45,130,175))
+        for bx,c in [(x+10,(90,100,115)),(x+w-78,WHITE)]:
+            d.polygon([(bx,y+h-24),(bx+64,y+h-24),(bx+54,y+h-10),(bx+10,y+h-10)],fill=c,outline=INK)
+            d.rectangle([bx+22,y+h-38,bx+44,y+h-24],fill=c,outline=INK)
+        for i in range(3):
+            d.arc([x+52,y-6+i*7,x+w-58,y+40+i*7],300,55,fill=(120,200,240),width=3)
+    elif n==10:
+        for i in range(2):
+            bx=x+34+i*78
+            d.rectangle([bx,y+16,bx+56,y+h-4],fill=TEAL if i==0 else MUSTARD,outline=INK,width=2)
+            d.rectangle([bx+10,y+12,bx+46,y+18],fill=INK)
+            d.rectangle([bx+16,y-2,bx+40,y+14],fill=WHITE,outline=INK)
+            d.line([bx+20,y+6,bx+26,y+11],fill=RED,width=3); d.line([bx+26,y+11,bx+37,y+0],fill=RED,width=3)
+    elif n==11:
+        d.rectangle([x,y+h-10,x+w,y+h],fill=(20,28,52))
+        for i,bh in enumerate([14,20,16,26,22]):
+            bx=x+12+i*34; d.rectangle([bx,y+h-10-bh,bx+22,y+h-10],fill=(70,90,130))
+            for wy in range(int(y+h-8-bh),int(y+h-14),7):
+                d.rectangle([bx+4,wy,bx+8,wy+4],fill=(250,214,120)); d.rectangle([bx+13,wy,bx+17,wy+4],fill=(250,214,120))
+        pts=[(x+12,y+h-16),(x+52,y+h-26),(x+88,y+h-20),(x+124,y+h-34),(x+w-16,y+h-40)]
+        d.line(pts,fill=(90,230,160),width=3)
+        d.polygon([(x+w-16,y+h-40),(x+w-28,y+h-38),(x+w-20,y+h-30)],fill=(90,230,160))
+        d.ellipse([x+w-34,y+4,x+w-16,y+22],fill=(245,240,215))
+        d.ellipse([x+w-28,y+2,x+w-12,y+20],fill=bgs[11])
+    elif n==12:
+        for i in range(8):
+            for j in range(2):
+                if (i+j)%2==0: d.rectangle([x+i*w/8,y+h-16+j*8,x+(i+1)*w/8,y+h-8+j*8],fill=(150,110,70))
+        px=x+w*0.32
+        d.ellipse([px-10,y+6,px+10,y+26],fill=WHITE,outline=INK,width=2)
+        d.polygon([(px-13,y+h-16),(px-6,y+24),(px+6,y+24),(px+13,y+h-16)],fill=WHITE,outline=INK)
+        kx=x+w*0.68
+        d.rectangle([kx-3,y+2,kx+3,y+16],fill=INK); d.rectangle([kx-8,y+6,kx+8,y+11],fill=INK)
+        d.polygon([(kx-14,y+h-16),(kx-7,y+16),(kx+7,y+16),(kx+14,y+h-16)],fill=INK)
+        d.rectangle([kx-16,y+h-18,kx+16,y+h-14],fill=INK); d.rectangle([px-15,y+h-18,px+15,y+h-14],fill=WHITE,outline=INK)
+    elif n==13:
+        for i,bh in enumerate([24,36,20,30]):
+            bx=x+8+i*30; d.rectangle([bx,y+h-bh,bx+20,y+h],fill=(200,170,130),outline=INK)
+        dx=x+w-58
+        d.rectangle([dx-26,y+h-24,dx+26,y+h],fill=(240,230,210),outline=INK)
+        d.pieslice([dx-26,y+h-52,dx+26,y+h],180,360,fill=TEAL,outline=INK,width=2)
+        d.line([dx,y+h-52,dx,y+h-60],fill=INK,width=2); d.ellipse([dx-3,y+h-64,dx+3,y+h-58],fill=MUSTARD,outline=INK)
+        d.rectangle([dx-6,y+h-18,dx+6,y+h],fill=NAVY)
+    elif n==14:
+        sx,sy=x+44,y+24
+        for a in range(8):
+            ang=a*math.pi/4
+            d.line([sx+math.cos(ang)*20,sy+math.sin(ang)*20,sx+math.cos(ang)*28,sy+math.sin(ang)*28],fill=(240,150,30),width=4)
+        d.ellipse([sx-18,sy-18,sx+18,sy+18],fill=(252,195,60),outline=(240,150,30),width=2)
+        tx=x+w-48
+        rrect([tx-7,y+4,tx+7,y+h-16],7,WHITE,INK,2)
+        d.rectangle([tx-3,y+16,tx+3,y+h-14],fill=RED)
+        d.ellipse([tx-11,y+h-24,tx+11,y+h-2],fill=RED,outline=INK,width=2)
+        for i in range(4): d.line([tx+8,y+10+i*9,tx+16,y+10+i*9],fill=INK,width=2)
+        d.rectangle([x,y+h-6,x+w,y+h],fill=(215,165,95))
+    d.rectangle([x,y,x+w,y+h],outline=LINE,width=1)
 
-def illus(i,x,y,w,h,c,clean=False):
-    # sky band + shared scenery behind every scene; clean (small panels) = pale, quiet backdrop
-    rr([x,y,x+w,y+h],5,fill=(233,240,242) if clean else (226,236,240))
-    cx,cy=x+w/2,y+h/2
-    if not clean:
-        d.ellipse([x+8,y+3,x+30,y+12],fill=WHITE); d.ellipse([x+20,y+1,x+44,y+11],fill=WHITE)
-        d.ellipse([x+w-46,y+2,x+w-22,y+11],fill=WHITE); d.ellipse([x+w-34,y+4,x+w-12,y+13],fill=WHITE)
-    if i in (4,5,6,10,12):  # city skyline
-        if clean:  # three low pale blocks, no lit windows
-            for k,bh_ in enumerate((10,14,9)):
-                bx=x+10+k*(w-20)/3
-                d.rectangle([bx,y+h-5-bh_,bx+(w-20)/3-14,y+h-5],fill=(214,226,232))
-        else:
-            for k,bh_ in enumerate((16,24,13,20,15)):
-                bx=x+6+k*(w-12)/5
-                d.rectangle([bx,y+h-6-bh_,bx+(w-12)/5-4,y+h-6],fill=(196,210,220))
-                for r_ in range(2): d.rectangle([bx+4,y+h-4-bh_+r_*7,bx+9,y+h-1-bh_+r_*7],fill=GOLD)
-    elif clean:  # one pale hill, no trees
-        d.ellipse([x-30,y+h-16,x+w+30,y+h+16],fill=(214,228,196))
-    else:  # rolling hills
-        d.ellipse([x-30,y+h-22,x+w*0.45,y+h+14],fill=(198,216,178))
-        d.ellipse([x+w*0.55,y+h-20,x+w+30,y+h+14],fill=(182,205,162))
-    d.rectangle([x,y+h-5,x+w,y+h],fill=(196,214,178) if clean else (168,192,150))
-    if not clean:
-        for tx in (x+12,x+w-16):  # trees at both edges
-            d.rectangle([tx-1,y+h-13,tx+1,y+h-5],fill=(120,84,50))
-            d.ellipse([tx-7,y+h-24,tx+7,y+h-11],fill=OLIVE)
-    if i==0: # tanker: hull, deck pipes, superstructure, fire, smoke, sea
-        d.rectangle([x,y+h-11,x+w,y+h],fill=(90,150,190))
-        for k in range(9): d.arc([x+8+k*(w-16)/9,y+h-10,x+30+k*(w-16)/9,y+h-2],0,180,fill=WHITE,width=2)
-        d.polygon([(x+16,y+h-10),(x+w-14,y+h-10),(x+w-30,y+h-24),(x+40,y+h-24)],fill=NAVY)
-        d.rectangle([x+40,y+h-27,x+w-58,y+h-24],fill=RED)  # deck line
-        for k in range(4): d.rectangle([x+58+k*34,y+h-31,x+66+k*34,y+h-24],fill=MUST,outline=INK)  # deck fittings
-        d.rectangle([x+w-56,y+h-42,x+w-34,y+h-24],fill=WHITE,outline=INK)  # superstructure
-        for r_ in range(3):
-            for k in range(2): d.rectangle([x+w-52+k*10,y+h-39+r_*6,x+w-46+k*10,y+h-35+r_*6],fill=(90,150,190))
-        d.rectangle([x+w-50,y+h-48,x+w-42,y+h-42],fill=RED)  # funnel
-        d.polygon([(x+40,y+h-24),(x+52,y+h-36),(x+64,y+h-24)],fill=NAVY)  # bow
-        for k in range(3):
-            fx=x+w*0.30+k*w*0.14
-            d.polygon([(fx,y+h-25),(fx+10,y+h-47),(fx+20,y+h-25)],fill=CORAL)
-            d.polygon([(fx+5,y+h-25),(fx+10,y+h-38),(fx+15,y+h-25)],fill=GOLD)
-            for s_ in range(3): d.ellipse([fx+2+s_*7,y+1+s_*3,fx+15+s_*7,y+10+s_*3],fill=(120,120,125))
-    elif i==1: # parliament: pediment, columns, steps, 48-vs-61 seat rows + bar
-        d.polygon([(cx-86,y+13),(cx+86,y+13),(cx,y+1)],fill=c,outline=INK)
-        d.ellipse([cx-5,y+5,cx+5,y+13],fill=GOLD,outline=INK)
-        d.rectangle([cx-86,y+13,cx+86,y+17],fill=BEIGE,outline=INK)
-        for k in range(7): d.rectangle([cx-78+k*24,y+17,cx-68+k*24,y+h-19],fill=WHITE,outline=c)
-        d.rectangle([cx-92,y+h-19,cx+92,y+h-15],fill=BEIGE,outline=INK)
-        d.rectangle([cx-100,y+h-15,cx+100,y+h-12],fill=(214,196,164),outline=INK)
-        for px_ in (x+34,x+w-38):  # people flanking the steps
-            d.ellipse([px_-4,y+h-24,px_+4,y+h-16],fill=(240,200,160),outline=INK)
-            d.polygon([(px_-6,y+h-5),(px_+6,y+h-5),(px_+3,y+h-16),(px_-3,y+h-16)],fill=NAVY)
-        # seat dots: 48 filled red of 61, two rows above the bar
-        for k in range(61):
-            sx=x+18+(k%31)*(w-36)/30; sy=y+h-12+(k//31)*5
-            d.ellipse([sx-2.2,sy,sx+2.2,sy+4.4],fill=RED if k<48 else (205,200,190),outline=INK)
-        d.rectangle([x+16,y+h-2,x+w-16,y+h],fill=BEIGE)
-        d.rectangle([x+16,y+h-2,x+16+(w-32)*48/61,y+h],fill=RED)
-    elif i==2: # five coloured drums, falling marbles, voter queue
-        cols=[RED,TEAL,MUST,(150,100,170),CORAL]
-        for k in range(5):
-            dx=x+w*(0.14+0.18*k)
-            d.rectangle([dx-20,y+18,dx+20,y+h-5],fill=cols[k],outline=INK)
-            d.ellipse([dx-20,y+12,dx+20,y+25],fill=WHITE,outline=INK)
-            d.rectangle([dx-20,y+27,dx+20,y+31],fill=WHITE)
-            for j in range(4): d.ellipse([dx-14+j*8,y+15,dx-8+j*8,y+21],fill=cols[(k+j)%5])
-            d.ellipse([dx-3,y+2+(k%2)*4,dx+3,y+8+(k%2)*4],fill=cols[k],outline=INK)  # marble dropping in
-            d.line([dx,y+9+(k%2)*4,dx,y+13],fill=MUT,width=1)
-        for px_ in (x+16,x+w-18):  # voters
-            d.ellipse([px_-4,y+h-22,px_+4,y+h-14],fill=(240,200,160),outline=INK)
-            d.polygon([(px_-6,y+h-4),(px_+6,y+h-4),(px_+3,y+h-14),(px_-3,y+h-14)],fill=TEAL if px_<cx else CORAL)
-    elif i==3: # house + water
-        d.rectangle([cx-30,y+(12 if clean else 16),cx+30,y+h-(8 if clean else 14)],fill=WHITE,outline=INK)
-        d.polygon([(cx-38,y+(14 if clean else 18)),(cx+38,y+(14 if clean else 18)),(cx,y+(0 if clean else 2))],fill=CORAL)
-        if clean: d.rectangle([cx-6,y+h-18,cx+6,y+h-8],fill=TEAL)  # door
-        for k in range(3):
-            yy=y+h-16+k*5
-            d.arc([x+8,yy-6,x+70,yy+6],0,180,fill=(70,130,190),width=3)
-            d.arc([x+w-78,yy-6,x+w-8,yy+6],0,180,fill=(70,130,190),width=3)
-        d.rectangle([cx+38,y+h-22,cx+66,y+h-12],fill=RED)  # car
-        d.ellipse([cx+43,y+h-14,cx+50,y+h-7],fill=INK); d.ellipse([cx+56,y+h-14,cx+63,y+h-7],fill=INK)
-        for k in range(7): d.line([x+18+k*22,y+2,x+14+k*22,y+10],fill=(70,130,190),width=2)  # rain
-        d.rectangle([x,y+h-9,x+w,y+h-5],fill=(90,150,190))  # floodwater
-    elif i==4: # exchange + clock
-        d.rectangle([cx-52,y+(6 if clean else 12),cx+20,y+h-6],fill=WHITE,outline=NAVY)
-        for r in range(3):
-            for k in range(4): d.rectangle([cx-46+k*16,y+(10 if clean else 18)+r*(8 if clean else 11),cx-36+k*16,y+(15 if clean else 25)+r*(8 if clean else 11)],fill=GOLD)
-        if clean:  # smaller clock that fits the short band, left of the banner
-            d.ellipse([cx+26,y+3,cx+54,y+31],fill=WHITE,outline=NAVY,width=3)
-            d.line([cx+40,y+17,cx+40,y+8],fill=RED,width=3); d.line([cx+40,y+17,cx+48,y+21],fill=NAVY,width=3)
-        else:
-            d.ellipse([cx+24,y+8,cx+62,y+46],fill=WHITE,outline=NAVY,width=3)
-            d.line([cx+43,y+27,cx+43,y+15],fill=RED,width=3); d.line([cx+43,y+27,cx+53,y+32],fill=NAVY,width=3)
-        d.ellipse([x+10,y+3,x+24,y+17],fill=GOLD)  # moon: night session
-        d.ellipse([x+16,y+2,x+29,y+16],fill=(233,240,242) if clean else (226,236,240))
-        for px_ in (x+26,x+w-24):
-            d.ellipse([px_-3,y+h-15,px_+3,y+h-9],fill=(240,200,160),outline=INK)
-            d.polygon([(px_-5,y+h-3),(px_+5,y+h-3),(px_+2,y+h-9),(px_-2,y+h-9)],fill=NAVY)
-    elif i==5: # F1 car + flag
-        d.polygon([(x+14,y+h-16),(x+44,y+h-16),(x+58,y+h-28),(x+92,y+h-28),(x+104,y+h-16),(x+w-16,y+h-16),(x+w-24,y+h-8),(x+22,y+h-8)],fill=RED)
-        for wx in (x+38,x+w-44): d.ellipse([wx-11,y+h-20,wx+11,y+h-2],fill=INK); d.ellipse([wx-4,y+h-14,wx+4,y+h-7],fill=WHITE)
-        for r in range(3):
-            for k in range(5): d.rectangle([x+w-62+k*10,y+4+r*8,x+w-52+k*10,y+12+r*8],fill=INK if (r+k)%2 else WHITE)
-        d.rectangle([x,y+h-5,x+w,y+h],fill=(70,70,75))  # track
-        for k in range(6): d.rectangle([x+8+k*28,y+h-3,x+20+k*28,y+h-1],fill=WHITE)
-        for k in range(8): d.ellipse([x+14+k*20,y+4,x+19+k*20,y+9],fill=[RED,TEAL,MUST,CORAL][k%4])  # crowd dots
-    elif i==6: # building shake + waves
-        d.rectangle([cx-24,y+(3 if clean else 8),cx+24,y+h-(5 if clean else 8)],fill=WHITE,outline=INK)
-        for r in range(3):
-            for k in range(3): d.rectangle([cx-17+k*13,y+(7 if clean else 14)+r*(8 if clean else 11),cx-9+k*13,y+(12 if clean else 21)+r*(8 if clean else 11)],fill=GOLD)
-        for rr_ in (16,26,36): d.arc([cx-rr_-38,cy-rr_,cx-38+rr_,cy+rr_],90,270,fill=RED,width=3)
-        d.line([cx+34,y+8,cx+44,y+22,cx+34,y+34],fill=RED,width=3)
-        d.polygon([(x+8,y+h-5),(x+34,y+h-5),(x+21,y+h-20)],fill=OLIVE)  # island hill
-        d.rectangle([x,y+h-6,x+w,y+h-3],fill=(90,150,190))  # sea
-    elif i==7: # stage + mic
-        d.rectangle([x+14,y+h-12,x+w-14,y+h-5],fill=NAVY)
-        if clean:  # head + torso both fit the short band
-            d.ellipse([cx-9,y+1,cx+9,y+19],fill=(240,200,160),outline=INK)
-            d.polygon([(cx-16,y+h-5),(cx+16,y+h-5),(cx+9,y+19),(cx-9,y+19)],fill=c)
-            d.line([cx+24,y+h-12,cx+19,y+14],fill=INK,width=3); d.ellipse([cx+13,y+5,cx+25,y+17],fill=INK)
-        else:
-            d.ellipse([cx-11,y+6,cx+11,y+28],fill=(240,200,160),outline=INK)
-            d.polygon([(cx-18,y+h-12),(cx+18,y+h-12),(cx+10,y+28),(cx-10,y+28)],fill=c)
-            d.line([cx+26,y+h-12,cx+20,y+20],fill=INK,width=3); d.ellipse([cx+14,y+10,cx+27,y+23],fill=INK)
-        for k in range(6):  # audience heads
-            px_=x+22+k*(w-44)/5; d.ellipse([px_-4,y+h-10,px_+4,y+h-2],fill=(240,200,160),outline=INK)
-        d.rectangle([x+12,y+4,x+40,y+16],fill=TEAL); d.rectangle([x+w-40,y+4,x+w-12,y+16],fill=CORAL)  # banners
-    elif i==8: # chess
-        s=min(h-8,44); ox=cx-s/2; oy=y+4
-        for r in range(6):
-            for k in range(6): d.rectangle([ox+k*s/6,oy+r*s/6,ox+(k+1)*s/6,oy+(r+1)*s/6],fill=INK if (r+k)%2 else WHITE)
-        text(cx-44,cy-10,"\u265e",S(26),NAVY); text(cx+22,cy-10,"\u265c",S(26),RED)
-        for px_ in (x+20,x+w-22):  # players at the board
-            d.ellipse([px_-4,y+8,px_+4,y+16],fill=(240,200,160),outline=INK)
-            d.polygon([(px_-6,y+h-4),(px_+6,y+h-4),(px_+3,y+16),(px_-3,y+16)],fill=TEAL if px_<cx else RED)
-    elif i==9: # sun + thermometer
-        if clean:  # whole sun + thermometer inside the short band
-            d.ellipse([cx-44,y+4,cx-16,y+32],fill=GOLD,outline=CORAL,width=3)
-            for a in range(8):
-                ang=a*math.pi/4; d.line([cx-30+17*math.cos(ang),y+18+17*math.sin(ang),cx-30+22*math.cos(ang),y+18+22*math.sin(ang)],fill=CORAL,width=3)
-            d.rounded_rectangle([cx+24,y+2,cx+36,y+h-12],radius=6,fill=WHITE,outline=INK)
-            d.rectangle([cx+28,y+9,cx+32,y+h-13],fill=RED); d.ellipse([cx+21,y+h-19,cx+39,y+h-1],fill=RED)
-        else:
-            d.ellipse([cx-46,y+6,cx-6,y+46],fill=GOLD,outline=CORAL,width=3)
-            for a in range(8):
-                ang=a*math.pi/4; d.line([cx-26+26*math.cos(ang),y+26+26*math.sin(ang),cx-26+34*math.cos(ang),y+26+34*math.sin(ang)],fill=CORAL,width=3)
-            d.rounded_rectangle([cx+24,y+4,cx+38,y+h-14],radius=7,fill=WHITE,outline=INK)
-            d.rectangle([cx+28,y+14,cx+34,y+h-16],fill=RED); d.ellipse([cx+20,y+h-22,cx+42,y+h-2],fill=RED)
-        d.rectangle([x,y+h-7,x+w,y+h],fill=(226,178,110))  # parched ground
-        for k in range(3):
-            fx=x+w-30+k*9; d.polygon([(fx,y+h-6),(fx+4,y+h-18),(fx+8,y+h-6)],fill=CORAL)  # bushfire flames
-        d.polygon([(x+14,y+h-6),(x+30,y+h-6),(x+22,y+h-16)],fill=OLIVE)  # scrub
-    elif i==10: # road + barricade
-        d.polygon([(cx-14,y+4),(cx+14,y+4),(cx+52,y+h),(cx-52,y+h)],fill=(90,90,95))
-        d.line([cx,y+8,cx,y+h-4],fill=GOLD,width=3)
-        for k in range(4): d.rectangle([x+16+k*((w-32)/4),cy-4,x+16+(k+1)*((w-32)/4),cy+8],fill=RED if k%2 else WHITE,outline=INK)
-        for px_ in (x+28,cx-30,cx+30,x+w-28):  # protesters with placards
-            d.ellipse([px_-3,y+h-16,px_+3,y+h-10],fill=(240,200,160),outline=INK)
-            d.polygon([(px_-5,y+h-3),(px_+5,y+h-3),(px_+2,y+h-10),(px_-2,y+h-10)],fill=NAVY)
-            d.rectangle([px_-7,y+3,px_+7,y+11],fill=WHITE,outline=RED)
-    elif i==11: # dome + forum table
-        d.pieslice([cx-44,y+2,cx+44,y+(42 if clean else 58)],180,360,fill=TEAL)
-        d.rectangle([cx-44,y+(20 if clean else 30),cx+44,y+(25 if clean else 36)],fill=NAVY)
-        d.ellipse([cx-52,y+h-20,cx+52,y+h-4],fill=BEIGE,outline=INK)
-        for k in range(5): d.ellipse([cx-40+k*18,y+h-26,cx-30+k*18,y+h-16],fill=CORAL)
-        for k,fc in enumerate((RED,TEAL,MUST)):  # flags
-            fx=x+22+k*14; d.line([fx,y+h-4,fx,y+8],fill=INK,width=2); d.polygon([(fx,y+8),(fx+11,y+11),(fx,y+14)],fill=fc)
-            fx=x+w-22-k*14; d.line([fx,y+h-4,fx,y+8],fill=INK,width=2); d.polygon([(fx,y+8),(fx-11,y+11),(fx,y+14)],fill=fc)
-    else: # ballot box
-        d.rectangle([cx-42,y+18,cx+42,y+h-4],fill=WHITE,outline=NAVY,width=2)
-        d.rectangle([cx-26,y+24,cx+26,y+29],fill=INK)
-        d.rectangle([cx-18,y+2,cx+18,y+26],fill=BEIGE,outline=INK)
-        text(cx,y+5,"\u2713",SB(16),RED,anchor="ma")
-        for px_ in (x+24,x+w-26):  # voters queueing
-            d.ellipse([px_-4,y+10,px_+4,y+18],fill=(240,200,160),outline=INK)
-            d.polygon([(px_-6,y+h-4),(px_+6,y+h-4),(px_+3,y+18),(px_-3,y+18)],fill=TEAL if px_<cx else CORAL)
-            d.rectangle([px_+5,y+16,px_+13,y+22],fill=WHITE,outline=INK)
-
-def card(i,x,y,w,h,hero=False):
+def scene(n,x,y,w,h):
+    """Draw each scene on its own layer so shapes clip to the scene box."""
     global d
-    tag,head,deck,why,ver,src,banner,c=P[i]
-    rr([x,y,x+w,y+h],7,fill=WHITE,outline=(216,202,175),w=1)
-    d.rectangle([x,y,x+w,y+4],fill=c)
-    # number circle
-    d.ellipse([x+6,y+4,x+27,y+25],fill=RED); text(x+16.5,y+7,str(i+1),SB(11),WHITE,anchor="ma")
-    text(x+32,y+10,tag,SB(8 if hero else 7.5),c)
-    ih=50 if hero else 32; iy=27 if hero else 25
-    # clip illustration to its band so shapes never spill onto the headline
-    tmp=Image.new("RGB",(int(w-14),ih),(226,236,240)); real=d; d=ImageDraw.Draw(tmp)
-    illus(i,0,0,w-14,ih,c,clean=not hero); d=real; img.paste(tmp,(int(x+7),int(y+iy)))
-    # banner
-    by=y+iy+ih-13; bw2=tw(banner,SB(9))+14
-    rr([x+w-7-bw2,by,x+w-7,by+14],3,fill=NAVY); text(x+w-7-bw2/2,by+2,banner,SB(9),GOLD,anchor="ma")
-    ty=y+iy+ih+2
-    hf=RB(13.5 if hero else 10.5)
-    hl=wrap(head,hf,w-14)[:2]
-    for j,ln in enumerate(hl): text(x+7,ty+j*(14.5 if hero else 12),ln,hf,INK)
-    ty+=len(hl)*(14.5 if hero else 12)+1
-    df=S(9.5)
-    dl=wrap(deck,df,w-14)
-    maxd=3 if hero or len(hl)>1 else 4
-    for j,ln in enumerate(dl[:maxd]): text(x+7,ty+j*(11 if hero else 11.5),ln,df,(42,42,46))
-    ty+=min(len(dl),maxd)*(11 if hero else 11.5)+2
-    if hero and why:
-        text(x+7,ty,"WHY IT MATTERS:",SB(7.5),RED)
-        wl=wrap(why,S(8.5),w-14-88)
-        for j,ln in enumerate(wl[:2]): text(x+95,ty+j*10,ln,S(8.5),INK)
-        ty+=max(1,len(wl[:2]))*10+2
-    # veracity + source pinned bottom
-    vf=SB(7.5); vw=tw(ver,vf)+10
-    rr([x+7,y+h-16,x+7+vw,y+h-4],3,fill=c); text(x+7+vw/2,y+h-14,ver,vf,WHITE,anchor="ma")
-    text(x+12+vw,y+h-14,src,S(8),(84,80,74))
+    main_d=d
+    design_h=72 if h>40 else 46
+    temp=Image.new("RGB",(int(w),design_h),CREAM)
+    d=ImageDraw.Draw(temp)
+    _scene_body(n,0,0,w,design_h)
+    d=main_d
+    img.paste(temp.resize((int(w),int(h)),Image.LANCZOS),(int(x),int(y)))
 
-# hero row
-hy=190; hh=172; hw=(W-24-12)/3
-for i in range(3): card(i,12+i*(hw+6),hy,hw,hh,True)
-# grid 2x5
-gy=366; gh=138; gw=(W-24-24)/5
-for r in range(2):
-    for k in range(5):
-        i=3+r*5+k; card(i,12+k*(gw+6),gy+r*(gh+6),gw,gh,False)
+# ---------- HERO PANELS ----------
+heroes=[
+ (1,"GAZA STRIP · CONFLICT","Israel says Hamas chief killed in Gaza",
+  "Overnight strike on al-Quds Tower flats kills four, wounds nine, Shifa Hospital says; Hamas has not confirmed.",
+  "Tests the US-brokered ceasefire.","AP · Al Jazeera — 6 Dec","REPORTED",RED),
+ (2,"THE GAMBIA · ELECTION","Barrow leads Gambia marble count",
+  "Incumbent on 49.9% with 64% reporting at 10:00 GMT; Darboe 27.9%. No official declaration yet.",
+  "A third term is within reach.","Alkamba Times tally — 6 Dec","COUNTING",TEAL),
+ (3,"ISRAEL · POLITICS","Eisenkot's midnight deadline",
+  "Mandate ends 23:59 Israel time (21:59 UTC). His bloc holds 48 of 61 seats needed; extension possible.",
+  "Could end the Netanyahu era.","Reuters · Al Jazeera","DEADLINE",MUSTARD),
+ (4,"GULF · STRAIT OF HORMUZ","Iran claims five tankers ablaze",
+  "IRGC says explosions hit crude carriers on an 'unauthorised route' Saturday; AP could not verify.",
+  "A fifth of world oil transits Hormuz.","IRGC via IRNA · AP","CLAIM",CORAL),
+]
+hw=(988-3*8)/4; hy=190; hh=198
+for i,(n,tag,head,deck,why,src,pilltxt,accent) in enumerate(heroes):
+    x=18+i*(hw+8)
+    rrect([x,hy,x+hw,hy+hh],7,WHITE,LINE,1)
+    scene(n,x+5,hy+5,hw-10,60)
+    num_circle(x+18,hy+18,n,13)
+    yy=hy+69
+    d.text((x+10,yy),tag,font=F(BOLD,9),fill=accent if accent!=MUSTARD else (170,125,20)); yy+=13
+    yy=block(x+10,yy,head,F(BOLD,15),hw-20,16,NAVY,2)
+    yy=block(x+10,yy+1,deck,F(SANS,10.5),hw-20,12,INK,4)
+    wy=hy+hh-42
+    d.line([x+10,wy-4,x+hw-10,wy-4],fill=LINE,width=1)
+    d.text((x+10,wy),"WHY IT MATTERS  ",font=F(BOLD,8.5),fill=RED)
+    wlen=tw("WHY IT MATTERS  ",F(BOLD,8.5))
+    block(x+10+wlen,wy-1,why,F(SANS,9.5),hw-20-wlen,11,INK,2)
+    fy=hy+hh-16
+    d.text((x+10,fy),src,font=F(SANS,8.5),fill=GREY)
+    pill(x+hw-8,fy-1,pilltxt,accent if accent!=MUSTARD else (170,125,20))
 
-# ---------- bottom: map + also ----------
-by=652; bh=258
-# map
-mx,my,mw=12,by,306
-rr([mx,my,mx+mw,my+bh],7,fill=SEA,outline=(160,190,205))
-text(mx+8,my+5,"WHERE IT HAPPENED",SB(11),NAVY)
-text(mx+8,my+19,"pins 1-13 are the drawn scenes",S(8),MUT)
-# map area
-ax,ay,aw,ah=mx+8,my+34,mw-16,bh-42
-def proj(lon,lat): return (ax+(lon+170)/340*aw, ay+(72-lat)/130*ah)
+# ---------- SMALL PANELS ----------
+small=[
+ (5,"UAE · MOTOR RACING","Hadjar on pole for 58-lap finale","Maiden pole 1:23.956 Saturday; Antonelli +0.117. Lights out 13:00 UTC at Yas Marina.","F1 · Reuters","TODAY 13:00"),
+ (6,"INDIA · LADAKH","Congress sweeps Ladakh councils","49 seats to BJP's 20 as 87 of 100 results declared; turnout was 71.85%.","Indian Express","COUNTING"),
+ (7,"EUROPE · AZORES","Azores floods leave ~90 homeless","São Miguel flash floods Saturday injure 13; damage tops €2m as cleanup begins.","Al Jazeera","REPORTED"),
+ (8,"RUSSIA · UKRAINE WAR","Ukraine drones hit Tver plant","Fire at Redkino site extinguished, no injuries, governor says; plant reported to make missile fuel.","Reuters","REPORTED"),
+ (9,"SOUTH CHINA SEA","US rebukes China water-cannon clash","Coast guard fired on BRP Teresa Magbanua, closing to 80 yards off Ilocos Norte Saturday.","Reuters · PCG","REPORTED"),
+ (10,"NORTHERN CYPRUS · VOTE","227,642 vote twice in one day","First joint parliamentary + local poll: 50 seats, 998 stations, 06:00–16:00 UTC.","Anadolu","TODAY"),
+ (11,"UNITED STATES · MARKETS","Wall Street goes 23 hours tonight","Five exchanges start 23/5 trading 21:00 ET Sunday; one-hour nightly pause.","Reuters","SCHEDULED"),
+ (12,"SWITZERLAND · CHESS","Gukesh must win Game 10","Sindarov leads 5.5–3.5; Gukesh has White at 14:00 UTC in Geneva, first to 7.5.","FIDE","TODAY 14:00"),
+ (13,"QATAR · DIPLOMACY","Doha Forum closes Sunday","24th forum ends after drawing an expected 6,750 participants from 126 countries.","Doha Forum","TODAY"),
+ (14,"AUSTRALIA · WEATHER","Inland bakes above 40C","Birdsville forecast 45C Sunday as severe heatwave grips mainland; cool change Monday.","ABC · BOM","OFFICIAL"),
+]
+sw=(988-4*7)/5; sh=128
+for i,(n,tag,head,deck,src,pilltxt) in enumerate(small):
+    row,col=divmod(i,5)
+    x=18+col*(sw+7); y=392+row*(sh+7)
+    rrect([x,y,x+sw,y+sh],6,WHITE,LINE,1)
+    scene(n,x+4,y+4,sw-8,30)
+    num_circle(x+15,y+15,n,11)
+    yy=y+38
+    d.text((x+8,yy),tag,font=F(BOLD,8.5),fill=TEAL); yy+=11
+    yy=block(x+8,yy,head,F(BOLD,12.5),sw-16,14,NAVY,2)
+    yy=block(x+8,yy+1,deck,F(SANS,9.5),sw-16,11.5,INK,3)
+    fy=y+sh-15
+    d.text((x+8,fy),src,font=F(SANS,8.5),fill=GREY)
+    pill(x+sw-6,fy-1,pilltxt,NAVY)
+
+# ---------- BOTTOM: MAP + ALSO ON ----------
+by=659; bh=249
+mx,mw=18,330
+rrect([mx,by,mx+mw,by+bh],7,WHITE,LINE,1)
+d.text((mx+10,by+7),"WHERE SUNDAY HAPPENED",font=F(BOLD,13),fill=NAVY)
+d.text((mx+mw-104,by+9),"pins 1–14",font=F(SANS,9.5),fill=GREY)
+mapx,mapy,mapw,maph=mx+8,by+28,mw-16,168
+d.rectangle([mapx,mapy,mapx+mapw,mapy+maph],fill=SEA,outline=LINE)
+def proj(lon,lat):
+    return (mapx+(lon+168)/348*mapw, mapy+(76-lat)/138*maph)
 continents=[
-# North America (Alaska-Canada-USA-Mexico-Central America)
-[(-168,66),(-158,71),(-140,70),(-128,70),(-115,68),(-105,68),(-95,69),(-88,66),(-85,62),(-82,60),(-78,62),(-70,58),(-60,52),(-65,45),(-70,42),(-74,40),(-76,35),(-80,32),(-81,26),(-84,30),(-89,30),(-94,29),(-97,26),(-97,22),(-94,18),(-90,21),(-87,16),(-83,9),(-78,8),(-83,10),(-88,13),(-92,15),(-97,16),(-102,18),(-105,20),(-110,23),(-114,29),(-117,33),(-122,37),(-124,44),(-127,50),(-133,56),(-145,60),(-155,59),(-162,61)],
-[(-58,64),(-52,70),(-45,76),(-32,80),(-22,76),(-28,70),(-40,62),(-50,60)],  # Greenland
-# South America
-[(-78,8),(-72,12),(-64,10),(-55,6),(-50,0),(-44,-3),(-35,-8),(-37,-13),(-39,-18),(-40,-23),(-48,-27),(-52,-33),(-58,-39),(-62,-41),(-65,-46),(-67,-52),(-69,-55),(-71,-54),(-74,-48),(-73,-40),(-72,-32),(-70,-22),(-70,-18),(-75,-15),(-79,-8),(-81,-4),(-80,1),(-77,4)],
-# Africa
-[(-6,35),(3,37),(10,37),(11,34),(20,32),(30,31),(32,31),(34,28),(38,22),(40,15),(43,12),(51,12),(48,5),(42,-2),(40,-10),(39,-18),(36,-24),(33,-28),(27,-34),(20,-35),(17,-32),(15,-27),(12,-18),(13,-12),(9,-4),(9,4),(4,6),(-3,5),(-8,5),(-13,8),(-17,15),(-16,20),(-13,27),(-10,30)],
-[(44,-16),(49,-14),(50,-20),(47,-25),(45,-25),(44,-20)],  # Madagascar
-# Europe
-[(-9,37),(-9,43),(-2,49),(0,50),(3,53),(7,54),(8,57),(12,56),(18,56),(21,59),(24,65),(25,71),(32,70),(40,67),(45,66),(40,60),(38,52),(35,48),(32,46),(28,45),(23,40),(23,36),(20,40),(18,40),(16,38),(15,40),(13,42),(10,44),(7,44),(3,43),(3,39),(-2,37)],
-[(-5,50),(-3,53),(-5,56),(-3,58),(-1,55),(1,52),(1,51)],  # Britain
-# Asia (Turkey-Levant-Arabia-Gulf-Iran-India-SE Asia-China-Siberia)
-[(26,38),(30,36),(36,36),(35.3,34),(35,32),(34,31),(34,28),(38,24),(39,21),(43,12),(45,12),(52,15),(55,17),(59,22),(57,26),(52,26),(52,25),(51,24.5),(50.5,26),(50,27),(48,29),(50,30),(54,27),(57,27),(61,25),(66,25),(68,23),(72,20),(73,16),(76,10),(77,8),(80,13),(80,16),(86,20),(89,22),(92,16),(98,10),(100,6),(103,2),(104,8),(107,12),(109,15),(106,20),(110,20),(114,23),(118,25),(122,31),(120,35),(122,38),(126,40),(127,35),(129,38),(130,42),(135,45),(140,50),(142,54),(150,60),(158,52),(162,60),(170,66),(178,66),(170,70),(150,71),(130,72),(110,74),(95,76),(80,73),(65,69),(50,68),(45,66),(42,58),(38,52),(35,48),(33,44),(30,41)],
-# Australia + Tasmania
-[(113,-22),(114,-28),(115,-34),(118,-35),(124,-33),(130,-32),(136,-35),(140,-38),(145,-38),(150,-37),(153,-32),(153,-25),(150,-22),(146,-19),(143,-15),(142,-11),(136,-12),(132,-11),(126,-14),(122,-17),(117,-20)],
-[(145,-41),(148,-41),(147,-44),(145,-43)],
-[(167,-45),(172,-41),(174,-37),(176,-38),(174,-42),(169,-47)],  # New Zealand
-[(95,5),(100,0),(104,-3),(102,-4),(97,2)],  # Sumatra
-[(109,1),(113,4),(118,2),(117,-3),(111,-3)],  # Borneo
-[(105,-6),(114,-7),(114,-9),(106,-8)],  # Java
-[(131,-1),(138,-2),(146,-6),(150,-9),(142,-8),(133,-4)],  # New Guinea
+ [(-168,66),(-140,70),(-125,72),(-110,68),(-95,69),(-85,66),(-80,73),(-70,62),(-65,50),(-70,44),(-74,40),(-76,35),(-81,31),(-81,26),(-84,30),(-90,29),(-97,26),(-97,22),(-94,18),(-87,15),(-83,9),(-79,9),(-83,15),(-90,14),(-95,16),(-105,20),(-110,24),(-114,29),(-117,33),(-122,37),(-124,46),(-130,54),(-150,60),(-165,60)],
+ [(-79,9),(-72,12),(-64,10),(-52,5),(-44,-3),(-35,-8),(-39,-15),(-48,-26),(-52,-33),(-58,-39),(-65,-45),(-68,-52),(-71,-54),(-74,-50),(-73,-40),(-71,-30),(-70,-20),(-75,-15),(-80,-5),(-80,1)],
+ [(-17,15),(-10,31),(0,36),(10,37),(20,32),(30,31),(35,28),(38,22),(43,12),(51,12),(48,5),(42,-2),(40,-12),(36,-20),(33,-27),(26,-34),(19,-35),(15,-27),(12,-18),(13,-10),(9,-1),(9,4),(-8,5),(-13,8)],
+ [(-9,43),(-9,37),(-2,37),(3,42),(8,44),(12,44),(18,40),(23,37),(28,41),(30,46),(28,50),(20,55),(18,56),(12,56),(8,57),(5,58),(5,60),(10,65),(18,69),(30,70),(45,68),(60,69),(80,73),(105,77),(130,72),(155,70),(178,66),(170,60),(158,52),(142,50),(140,40),(129,38),(122,38),(120,32),(122,28),(114,22),(108,15),(105,8),(100,6),(98,12),(94,17),(89,22),(86,20),(80,13),(77,8),(72,20),(66,25),(57,26),(52,26),(50,29),(48,30),(44,29),(42,20),(39,21),(35,28),(36,36),(30,36),(27,37),(22,37),(19,42),(12,44),(7,44),(3,43),(-2,44),(-9,44)],
+ [(113,-22),(114,-28),(115,-34),(124,-33),(130,-32),(136,-35),(140,-38),(145,-38),(150,-37),(153,-27),(153,-22),(149,-20),(146,-19),(143,-15),(142,-11),(136,-12),(132,-11),(126,-14),(122,-17),(117,-20)],
 ]
 for poly in continents:
-    d.polygon([proj(lon,lat) for lon,lat in poly],fill=OLIVE,outline=(90,115,60))
-# small islands: Cyprus, Japan chain + Amami, Azores (green island under pin 4)
-for lon,lat,rx,ry in [(33.4,35.2,4,2.5),(142,43,5,4),(141,40,4,5),(139,37,4,4),(136,35,5,3),(132,34,4,3),(130.5,32.5,3.5,3),(130,29.3,9,5),(-25.6,37.7,10,5.5)]:
-    ix,iy=proj(lon,lat); d.ellipse([ix-rx,iy-ry,ix+rx,iy+ry],fill=OLIVE,outline=(90,115,60))
-for lab,lon,lat in [("N AMERICA",-102,52),("S AMERICA",-62,-18),("AFRICA",18,4),("EUROPE",18,59),("ASIA",92,52),("AUSTRALIA",129,-33)]:
-    lx,ly=proj(lon,lat); text(lx,ly,lab,SB(6.5),(70,92,48),anchor="ma")
-pins=[(56.5,26.5),(35.2,31.8),(-16.6,13.45),(-25.6,37.7),(-74,40.7),(54.6,24.5),(130,29.3),(79.4,13.6),(6.2,46.2),(139.4,-25.9),(35.5,33.9),(51.5,25.3),(33.4,35.2)]
-# centre dot stays at the true location; only the number label is offset (leader line)
-label_off={0:(17,-15),1:(-14,-10),5:(10,22),8:(-14,-12),10:(15,-16),11:(0,17),12:(-8,-20)}
-for i,(lon,lat) in enumerate(pins):
-    px,py=proj(lon,lat); dx,dy=label_off.get(i,(0,0)); lx,ly=px+dx,py+dy
-    if dx or dy:
-        d.line([px,py,lx,ly],fill=RED,width=1)
-        d.ellipse([px-3,py-3,px+3,py+3],fill=RED,outline=WHITE,width=1)  # true centre dot
-    d.ellipse([lx-7.5,ly-7.5,lx+7.5,ly+7.5],fill=RED,outline=WHITE,width=2)
-    text(lx,ly-5,str(i+1),SB(8 if i<9 else 6.5),WHITE,anchor="ma")
-# subtitle redrawn over the Greenland polygon so it stays fully legible
-d.rectangle([mx+6,my+18,mx+158,my+30],fill=SEA)
-text(mx+8,my+19,"pins 1-13 are the drawn scenes",S(8),MUT)
+    d.polygon([proj(lon,lat) for lon,lat in poly],fill=OLIVE,outline=(90,115,65))
+for lon,lat in [(-28,38.6),(33.4,35.2),(34.4,31.5),(120.6,16.2),(8.2,46.8),(51.5,25.3),(54.4,24.4)]:
+    px,py=proj(lon,lat); d.ellipse([px-4,py-3,px+4,py+3],fill=OLIVE,outline=(90,115,65))
+pins={1:(34.4,31.5),2:(-15.5,13.4),3:(35.2,31.9),4:(56.8,26.8),5:(54.4,24.4),6:(77.6,34.2),
+      7:(-28,38.6),8:(35.9,56.9),9:(120.6,16.2),10:(33.4,35.2),11:(-74,40.7),12:(8.2,46.8),
+      13:(51.5,25.3),14:(139.4,-25.9)}
+for n,(lon,lat) in pins.items():
+    px,py=proj(lon,lat)
+    print("pin",n,round(px),round(py),img.getpixel((int(px),int(py))))
+    d.ellipse([px-7,py-7,px+7,py+7],fill=RED,outline=WHITE,width=1)
+    f=F(BOLD,8 if n<10 else 7)
+    d.text((px-tw(str(n),f)/2,py-5),str(n),font=f,fill=WHITE)
+ix,iy,iw,ih=mapx+4,mapy+maph-76,158,72
+d.rectangle([ix,iy,ix+iw,iy+ih],fill=(250,246,232),outline=NAVY,width=2)
+d.text((ix+6,iy+3),"LEVANT & GULF",font=F(BOLD,9),fill=NAVY)
+d.polygon([(ix+8,iy+18),(ix+52,iy+14),(ix+78,iy+22),(ix+104,iy+30),(ix+128,iy+26),(ix+150,iy+34),
+           (ix+146,iy+52),(ix+118,iy+66),(ix+70,iy+68),(ix+30,iy+58),(ix+12,iy+40)],fill=OLIVE,outline=(90,115,65))
+d.ellipse([ix+22,iy+16,ix+40,iy+24],fill=OLIVE,outline=(90,115,65))
+inset_pins={10:(ix+31,iy+20),1:(ix+34,iy+38),3:(ix+46,iy+34),13:(ix+112,iy+42),5:(ix+128,iy+38),4:(ix+140,iy+30)}
+for n,(px,py) in inset_pins.items():
+    d.ellipse([px-7,py-7,px+7,py+7],fill=RED,outline=WHITE,width=1)
+    f=F(BOLD,8 if n<10 else 7)
+    d.text((px-tw(str(n),f)/2,py-5),str(n),font=f,fill=WHITE)
+d.text((mx+10,by+bh-46),"1 Gaza · 2 Gambia · 3 Israel · 4 Hormuz · 5 UAE",font=F(SANS,9.5),fill=INK)
+d.text((mx+10,by+bh-32),"6 Ladakh · 7 Azores · 8 Tver · 9 S. China Sea · 10 Cyprus",font=F(SANS,9.5),fill=INK)
+d.text((mx+10,by+bh-18),"11 Wall St · 12 Geneva · 13 Doha · 14 Birdsville",font=F(SANS,9.5),fill=INK)
 
-# also on
-ox=mx+mw+8; ow=W-12-ox
-rr([ox,by,ox+ow,by+bh],7,fill=WHITE,outline=(216,202,175))
-text(ox+8,by+5,"ALSO ON SUNDAY \u2014 22 MORE STORIES",SB(11),NAVY)
+ax=356; aw=650
+rrect([ax,by,ax+aw,by+bh],7,WHITE,LINE,1)
+d.text((ax+10,by+7),"ALSO ON SUNDAY 6 DECEMBER — 20 MORE",font=F(BOLD,13),fill=NAVY)
 also=[
-("14","Gaza","seven wounded by Israeli fire Saturday despite ceasefire","Anadolu"),
-("15","Sudan","army vows to protect UN/aid sites after Nyala strike","Sudan Tribune"),
-("16","Nigeria","at least 30 killed in Plateau village attacks","Reuters"),
-("17","Finland","marks 109 years of independence","Helsinki Times"),
-("18","Spain","Constitution Day, 48 years since 1978 vote","El Constitucional"),
-("19","Venezuela","Machado convoy pelted en route to basilica, unhurt","Reuters"),
-("20","US","Mangione apologises, asks for 25 years","Reuters"),
-("21","Cambodia","Golden Dragon, biggest China drill, runs to 9 Dec","SCMP"),
-("22","Tasmania","crews battle east-coast fires, ~18,900 ha","ABC"),
-("23","W. Australia","AI cameras trial to spot bushfire smoke","ABC"),
-("24","Australia","Albanese vows to fight 2028 election","AAP"),
-("25","Singapore","StanChart online banking still down Sunday morning","CNA"),
-("26","Doha","Malaysia, Qatar step up defence ties","FMT"),
-("27","Ladakh","hill-council votes counted Sunday","reports"),
-("28","Mumbai","India marks 70 years since Ambedkar's death","BMC"),
-("29","Bitcoin","near $43,300 early Sunday after weekly slide","market data"),
-("30","Atlanta","Georgia beats Texas 34-17 for third straight SEC title","AP"),
-("31","Houston","Canada beats Jamaica 3-1 in Concacaf W final","AP"),
-("32","London","Spurs host Arsenal, north London derby 16:30 GMT","Premier League"),
-("33","York","Trump meets Wu Yize in UK snooker final","BBC"),
-("34","Stockholm","19 light works for Nobel's 125th year","Nobel Museum"),
-("35","Britain","45,000 apprenticeships a year pledged from 2030","GOV.UK"),
+ "Valencia: Deriba, debutant Ngetich win marathon (race reports)",
+ "Lebanon: Aoun urges calm after protest clashes (Reuters)",
+ "Rome: Meloni set to meet Le Pen at Atreju (Reuters)",
+ "Saudi: another Houthi drone downed heading for Riyadh (SPA)",
+ "India: Modi joins police chiefs in Tirupati (PIB)",
+ "Japan: BOJ plans rate rise to 1.5%, Kyodo says (Reuters)",
+ "Australia: Meta blocked 1.536m under-16 accounts (Reuters)",
+ "Senkaku: China expels Japanese fishing boat (Reuters)",
+ "Narooma: surfer killed in shark attack (Reuters)",
+ "New Zealand: Labour wins second recount (Reuters)",
+ "DR Congo: fighting nears Uvira, fears grow (Al Jazeera)",
+ "Singapore: StanChart digital banking still down (CNA)",
+ "Bitcoin: $43,728 at 06:43 UTC, down 26% in a week (market data)",
+ "Japan: M4.6 quake near Amami islands, no damage (USGS)",
+ "Finland: Independence Day, 109 years since 1917 (Yle)",
+ "Spain: Constitution Day marks 1978 referendum (Senate)",
+ "Senegal: beach soccer AFCON final vs Morocco 18:30 GMT (CAF)",
+ "Belfast: EURO 2028 qualifying draw 17:00 UTC (UEFA)",
+ "London: Tottenham host Arsenal, derby 16:30 GMT (Premier League)",
+ "Sudan: army vows to protect UN/aid sites after Nyala strike (Tribune)",
 ]
-colw=(ow-16-8)/2
-for col in range(2):
-    x=ox+8+col*(colw+8); y=by+25
-    for n,place,head,src in also[col*11:(col+1)*11]:
-        text(x,y,n,SB(9),RED)
-        # flowing wrap at 9px: bold place, regular headline, smaller source
-        toks=[(place+":",SB(9),INK)]+[(wd,S(9),(38,38,42)) for wd in head.split()]+[(wd,S(8),(84,80,74)) for wd in f"({src})".split()]
-        cx_=x+21
-        for wd,f,fill in toks:
-            ww=tw(wd+" ",f)
-            if cx_+ww>x+colw and cx_>x+21: y+=13; cx_=x+21
-            text(cx_,y,wd,f,fill); cx_+=ww
-        y+=16
+colw=(aw-30)/2
+for i,item in enumerate(also):
+    n=15+i; col,row=divmod(i,10)
+    x=ax+10+col*(colw+10); y=by+30+row*21.5
+    d.ellipse([x,y,x+17,y+17],fill=NAVY)
+    f=F(BOLD,8.5); d.text((x+8.5-tw(str(n),f)/2,y+3),str(n),font=f,fill=WHITE)
+    lead,rest=item.split(":",1)
+    full=lead+":"+rest
+    lines=wrap(full,F(SANS,10.5),colw-24)
+    if len(lines)>1: print("also wrap",n,len(lines),full)
+    lx=x+22
+    if tw(lead+":",F(BOLD,10.5))+tw(rest,F(SANS,10.5))<=colw-24:
+        d.text((lx,y+1),lead+":",font=F(BOLD,10.5),fill=NAVY)
+        d.text((lx+tw(lead+":",F(BOLD,10.5)),y+1),rest,font=F(SANS,10.5),fill=INK)
+    else:
+        for li,ln in enumerate(lines[:2]):
+            if li==0 and ln.startswith(lead+":"):
+                d.text((lx,y+1),lead+":",font=F(BOLD,10.5),fill=NAVY)
+                d.text((lx+tw(lead+":",F(BOLD,10.5)),y+1),ln[len(lead)+1:],font=F(SANS,10.5),fill=INK)
+            else:
+                d.text((lx,y+1+li*11),ln,font=F(SANS,10.5),fill=INK)
 
-# date check
-dy=914
-rr([12,dy,W-12,dy+46],7,fill=(253,238,236),outline=RED,w=2)
-text(20,dy+5,"DATE CHECK",SB(11),RED)
-para(20,dy+20,"Big stories of 4-5 Dec, NOT Sunday news, so left out: Fort Hood firing-squad execution (Sat) \u00b7 Reko Diq mine attack (Sat) \u00b7 US F-16 lost near Hormuz (Fri-Sat) \u00b7 Fujian tunnel fire, 26 dead (Fri) \u00b7 Waltz named press secretary (Fri) \u00b7 Henna UNESCO listing (3 Dec) \u00b7 SpaceX OneWeb launch moved to 7 Dec.",S(9.5),W-40,12,INK,3)
+# ---------- DATE CHECK ----------
+dy=912
+rrect([18,dy,1006,dy+40],6,(253,240,238),RED,2)
+d.text((28,dy+5),"DATE CHECK — 6 DEC 2026 ONLY:",font=F(BOLD,11),fill=RED)
+dc="every item happened, was first reported, or is scheduled on Sunday. Left out as earlier news: Reko Diq mine attack (Sat) · Fort Hood execution (Sat) · Fujian tunnel fire, 26 dead (Fri) · US F-16 loss near Hormuz (Fri–Sat) · Henna UNESCO listing (3 Dec)."
+block(28+tw("DATE CHECK — 6 DEC 2026 ONLY: ",F(BOLD,11)),dy+5,dc,F(SANS,10.5),1006-28-tw("DATE CHECK — 6 DEC 2026 ONLY: ",F(BOLD,11))-10,13,INK,3)
 
-# footer (slim: no empty navy band)
-fy=964
-d.rectangle([0,fy,W,H],fill=NAVY)
-para(14,fy+5,"Every story above happened, was first reported, or is scheduled for Sunday 6 December 2026 (any time zone). Tags: CONFIRMED two or more outlets \u00b7 REPORTED one outlet \u00b7 CLAIM one side, unverified \u00b7 SCHEDULED set for today. Sources on each card. Original drawings.",S(9.5),W-28,11.5,WHITE,3)
-text(14,H-20,"THE WORLD IN ONE DAY \u00b7 Sunday 6 December 2026 \u00b7 35 stories",SB(10),GOLD)
-text(W-14,H-20,"drawn in code \u00b7 PIL + DejaVu",S(9),(190,205,225),anchor="ra")
+# ---------- FOOTER ----------
+d.rectangle([0,956,W,H],fill=NAVY)
+foot=("HOW SURE: CONFIRMED = two or more wires · REPORTED = one named outlet · CLAIM = one side, unverified · "
+      "TODAY/SCHEDULED = set for Sunday. All drawings are original vector art made in code, not photographs. "
+      "Sources named on each card. Midday edition, Sunday 6 December 2026, 10:30 UTC.")
+block(18,966,foot,F(SANS,11),988,15,(232,238,248),3)
 
 out=os.path.join(os.path.dirname(os.path.abspath(__file__)),"entry.png")
-img.save(out); print(out,img.size,os.path.getsize(out))
+img.save(out)
+print("saved",out,img.size)
