@@ -31,9 +31,9 @@ def para(x,y,t,f,maxw,lh,fill=INK,maxlines=9):
 # ---------- masthead ----------
 d.rectangle([0,0,W,100],fill=NAVY)
 text(16,8,"THE WORLD IN ONE DAY \u00b7 ONE PICTURE",SB(11),GOLD)
-t="35 STORIES \u00b7 11 REGIONS \u00b7 DATE-CHECKED"; text(W-16-tw(t,SB(11)),8,t,SB(11),GOLD)
+t="33 STORIES \u00b7 11 REGIONS \u00b7 DATE-CHECKED"; text(W-16-tw(t,SB(11)),8,t,SB(11),GOLD)
 text(16,24,"Sunday 6 December 2026",RB(40),WHITE)
-text(16,72,"Iran claims five tankers ablaze in Hormuz \u00b7 Israel's coalition deadline \u00b7 Gambia counts its marbles",R(13),(214,224,240))
+text(16,72,"Israel kills Hamas chief in Gaza \u00b7 Barrow wins Gambia with 39.25% \u00b7 Antonelli takes the F1 crown",R(13),(214,224,240))
 text(W-16,74,"No. 6 Dec",SB(11),GOLD,anchor="ra")
 
 # region chips
@@ -44,8 +44,8 @@ for name,c in chips:
 text(W-12,105,"flat vector \u00b7 original drawings",S(9),MUT,anchor="ra")
 
 # numbers
-nums=[("5","tankers ablaze, Iran claims"),("48 of 61","seats Eisenkot holds"),("23 hrs","Wall St trading starts"),
-      ("58 laps","Abu Dhabi finale"),("227,642","Northern Cyprus voters"),("~$43,300","Bitcoin early Sunday")]
+nums=[("5","tankers ablaze, Iran claims"),("6","killed in Gaza dawn strike"),("23 hrs","Wall St trading starts"),
+      ("58 laps","Abu Dhabi finale"),("39.25%","Barrow wins Gambia"),("442","Antonelli's title points")]
 text(12,121,"THE DAY IN NUMBERS",SB(10),RED)
 bw=(W-24-5*6)/6
 for i,(big,small) in enumerate(nums):
@@ -55,24 +55,63 @@ for i,(big,small) in enumerate(nums):
 # utc strip
 d.rectangle([0,166,W,186],fill=NAVY)
 text(12,169,"SUNDAY IN UTC",SB(10),GOLD)
-text(118,170,"05:28 JST Amami quake \u00b7 13:00 F1 finale \u00b7 16:30 GMT north London derby \u00b7 21:00 ET Wall St opens \u00b7 midnight Eisenkot deadline \u00b7 night Gambia result due",S(10),WHITE)
+text(118,170,"dawn Gaza strike \u00b7 13:00 F1 finale \u00b7 16:30 GMT north London derby \u00b7 21:00 ET Wall St opens \u00b7 midnight Eisenkot deadline \u00b7 night Gambia result due",S(10),WHITE)
 
 # ---------- panels ----------
-# tag, headline, deck, why, veracity, source, banner, color
+# tag, headline, deck, why, veracity, source, banner, color, scene
 P=[
-("MIDDLE EAST \u00b7 HORMUZ","Iran says five oil tankers are on fire in Hormuz","The IRGC said five tankers exploded during ship-to-ship crude transfers on Saturday evening; AP could not verify it. Indian tanker Desh Viraat's 33 crew are safe.","A fifth of the world's oil moves through the strait.","CLAIM","IRGC via Al Jazeera, AP","5 TANKERS",CORAL),
-("MIDDLE EAST \u00b7 ISRAEL","Eisenkot's deadline to form a government ends tonight","His bloc holds 48 of the 61 seats needed; six of Bennett's lawmakers broke away to deal with him directly. Mandate expires at midnight.","Failure lets the president pick another candidate.","SCHEDULED","Al Jazeera","48 / 61 SEATS",TEAL),
-("AFRICA \u00b7 THE GAMBIA","Gambia counts its marbles: result due","Voters dropped marbles into candidate drums on Saturday; Barrow seeks a third term against Darboe and Bensouda. Final result expected Sunday night.","No run-off: most marbles wins outright.","SCHEDULED","AP, Reuters","MARBLES IN",MUST),
-("EUROPE \u00b7 AZORES","Flash floods sweep cars through Azores streets","Torrential rain hit Sao Miguel Saturday: 13 lightly hurt, 102 incidents, cars swept down streets.","","REPORTED","SRPCBA via RTP/Lusa","102 INCIDENTS",(90,130,180)),
-("MARKETS \u00b7 NEW YORK","Wall Street starts 23-hour trading tonight","Nasdaq, NYSE Arca, Cboe, MEMX, 24X open night session 9pm ET Sunday; NYSE stays put.","","SCHEDULED","Reuters","23 HOURS",NAVY),
-("SPORT \u00b7 ABU DHABI","Formula 1 ends its 2026 season at Yas Marina","Hadjar starts from his first pole; Piastri fifth. The 58-lap finale starts 13:00 UTC under lights.","","SCHEDULED","FIA, Formula1.com","58 LAPS",RED),
-("ASIA \u00b7 JAPAN","M4.6 quake near Amami islands at 05:28","The 74km-deep quake struck NNE of Tatsugo early Sunday JST; no damage reported.","","CONFIRMED","USGS","M4.6",(150,100,170)),
-("ASIA \u00b7 INDIA","Modi addresses India's police chiefs in Tirupati","The PM joins the final day of the 61st conference of police chiefs at IISER Tirupati on Sunday.","","SCHEDULED","PIB","61ST CONF.",CORAL),
-("SPORT \u00b7 GENEVA","Game 10 of the world chess title match","Challenger Sindarov leads champion Gukesh 5.5-3.5; first to 7.5 points takes the crown.","","SCHEDULED","FIDE","5.5 - 3.5",TEAL),
-("OCEANIA \u00b7 AUSTRALIA","Australia bakes above 40C","Sunday heat tops 40C in parts of the country, with Birdsville forecast 46C; Tasmanian crews battle east-coast fires.","","CONFIRMED","ABC News","46C",MUST),
-("MIDDLE EAST \u00b7 BEIRUT","Hezbollah vows more protests in Beirut","Chief Qassem vowed Saturday to escalate after four days of blockades over the explosives case.","","REPORTED","Reuters","4 DAYS",CORAL),
-("DIPLOMACY \u00b7 DOHA","Doha Forum wraps up on US-Iran mediation","24th forum closes Sunday; Qatar says US-Iran terms still go via mediators, incl. Oman, Pakistan.","","SCHEDULED","Al Jazeera, QNA","24TH FORUM",TEAL),
-("EUROPE \u00b7 CYPRUS","Northern Cyprus votes for parliament","227,642 voters choose a 50-seat parliament and local officials same day, a first.","","SCHEDULED","CNA via Anadolu","227,642",(90,130,180)),
+ dict(tag="MIDDLE EAST \u00b7 HORMUZ", head="Iran says five oil tankers are on fire in Hormuz",
+      deck="The IRGC said five tankers exploded during transfers on Saturday evening; AP could not verify it. Desh Viraat's 33 crew are safe.",
+      why="A fifth of the world's oil moves through the strait.", ver="CLAIM", src="IRGC via Al Jazeera, AP",
+      banner="5 TANKERS", c=CORAL, sc=0),
+ dict(tag="MIDDLE EAST \u00b7 ISRAEL", head="Eisenkot announces a new government on deadline day",
+      deck="The confidence vote is set for the coming days; he has not yet replaced Netanyahu. At midday he was still short of 61 seats.",
+      why="Vote in days decides if Netanyahu goes.", ver="REPORTED", src="Reuters",
+      banner="GOVT ANNOUNCED", c=TEAL, sc=1),
+ dict(tag="AFRICA \u00b7 THE GAMBIA", head="Barrow wins Gambia final: 39.25%",
+      deck="Final IEC result, 53 of 53: Barrow 309,774 (39.25%), Darboe 272,222 (34.50%), Bensouda 104,499 (13.24%). Turnout 68.8%.",
+      why="Most marbles wins: no run-off.", ver="CONFIRMED", src="Reuters",
+      banner="BARROW 39.25%", c=MUST, sc=2),
+ dict(tag="MIDDLE EAST \u00b7 GAZA", head="Israel kills Hamas military chief in Gaza dawn strike",
+      deck="Nafez Sabih, 52, was killed in a strike on al-Quds Tower at dawn; IDF and Hamas confirmed it. Six killed, including two children.",
+      why="Hamas confirms its top commander dead.", ver="CONFIRMED", src="AP, Reuters",
+      banner="6 KILLED", c=RED, sc=13),
+ dict(tag="EUROPE \u00b7 AZORES", head="Flash floods sweep cars through Azores streets",
+      deck="Torrential rain hit Sao Miguel Saturday: 13 lightly hurt, 102 incidents, cars swept down streets.",
+      why="", ver="REPORTED", src="SRPCBA via RTP/Lusa",
+      banner="102 INCIDENTS", c=(90,130,180), sc=3),
+ dict(tag="MARKETS \u00b7 NEW YORK", head="Wall Street starts 23-hour trading tonight",
+      deck="Nasdaq, NYSE Arca, Cboe, MEMX, 24X open night session 9pm ET Sunday; NYSE stays put.",
+      why="", ver="SCHEDULED", src="Reuters",
+      banner="23 HOURS", c=NAVY, sc=4),
+ dict(tag="SPORT \u00b7 ABU DHABI", head="Verstappen wins finale; Antonelli takes F1 crown",
+      deck="Verstappen passed Piastri on lap 57 of 58 to win; Antonelli, 19, is world champion with 442 points.",
+      why="", ver="CONFIRMED", src="Reuters, Formula1.com",
+      banner="442 POINTS", c=RED, sc=5),
+ dict(tag="MIDDLE EAST \u00b7 RIYADH", head="Houthi drone hits Riyadh's Faisaliah Tower",
+      deck="The strike was witnessed by Reuters journalists; no injuries were reported.",
+      why="", ver="REPORTED", src="Reuters",
+      banner="DRONE HIT", c=CORAL, sc=6),
+ dict(tag="OCEANIA \u00b7 SYDNEY", head="15,000 mark a year since the Bondi shooting",
+      deck="A crowd gathered at Bondi Beach to remember the victims, one year on.",
+      why="", ver="REPORTED", src="Reuters",
+      banner="ONE YEAR ON", c=TEAL, sc=7),
+ dict(tag="SPORT \u00b7 GENEVA", head="Game 10 of the world chess title match",
+      deck="Challenger Sindarov leads champion Gukesh 5.5-3.5; first to 7.5 points takes the crown.",
+      why="", ver="SCHEDULED", src="FIDE",
+      banner="5.5 - 3.5", c=TEAL, sc=8),
+ dict(tag="OCEANIA \u00b7 AUSTRALIA", head="Australia bakes above 40C",
+      deck="Sunday heat tops 40C in parts of the country, with Birdsville forecast 46C; Tasmanian crews battle east-coast fires.",
+      why="", ver="CONFIRMED", src="ABC News",
+      banner="46C", c=MUST, sc=9),
+ dict(tag="AMERICAS \u00b7 MEXICO", head="Thousands protest Mexico's new election rules",
+      deck="Marchers took to the streets against rules they say tilt the vote.",
+      why="", ver="REPORTED", src="Reuters",
+      banner="THOUSANDS", c=(150,100,170), sc=10),
+ dict(tag="EUROPE \u00b7 CYPRUS", head="Northern Cyprus votes for parliament",
+      deck="227,642 voters choose a 50-seat parliament and local officials same day, a first.",
+      why="", ver="SCHEDULED", src="CNA via Anadolu",
+      banner="227,642", c=(90,130,180), sc=12),
 ]
 
 def illus(i,x,y,w,h,c,clean=False):
@@ -82,7 +121,7 @@ def illus(i,x,y,w,h,c,clean=False):
     if not clean:
         d.ellipse([x+8,y+3,x+30,y+12],fill=WHITE); d.ellipse([x+20,y+1,x+44,y+11],fill=WHITE)
         d.ellipse([x+w-46,y+2,x+w-22,y+11],fill=WHITE); d.ellipse([x+w-34,y+4,x+w-12,y+13],fill=WHITE)
-    if i in (4,5,6,10,12):  # city skyline
+    if i in (4,5,6,10,12,13):  # city skyline
         if clean:  # three low pale blocks, no lit windows
             for k,bh_ in enumerate((10,14,9)):
                 bx=x+10+k*(w-20)/3
@@ -118,7 +157,7 @@ def illus(i,x,y,w,h,c,clean=False):
             d.polygon([(fx,y+h-25),(fx+10,y+h-47),(fx+20,y+h-25)],fill=CORAL)
             d.polygon([(fx+5,y+h-25),(fx+10,y+h-38),(fx+15,y+h-25)],fill=GOLD)
             for s_ in range(3): d.ellipse([fx+2+s_*7,y+1+s_*3,fx+15+s_*7,y+10+s_*3],fill=(120,120,125))
-    elif i==1: # parliament: pediment, columns, steps, 48-vs-61 seat rows + bar
+    elif i==1: # parliament: pediment, columns, steps
         d.polygon([(cx-86,y+13),(cx+86,y+13),(cx,y+1)],fill=c,outline=INK)
         d.ellipse([cx-5,y+5,cx+5,y+13],fill=GOLD,outline=INK)
         d.rectangle([cx-86,y+13,cx+86,y+17],fill=BEIGE,outline=INK)
@@ -128,12 +167,7 @@ def illus(i,x,y,w,h,c,clean=False):
         for px_ in (x+34,x+w-38):  # people flanking the steps
             d.ellipse([px_-4,y+h-24,px_+4,y+h-16],fill=(240,200,160),outline=INK)
             d.polygon([(px_-6,y+h-5),(px_+6,y+h-5),(px_+3,y+h-16),(px_-3,y+h-16)],fill=NAVY)
-        # seat dots: 48 filled red of 61, two rows above the bar
-        for k in range(61):
-            sx=x+18+(k%31)*(w-36)/30; sy=y+h-12+(k//31)*5
-            d.ellipse([sx-2.2,sy,sx+2.2,sy+4.4],fill=RED if k<48 else (205,200,190),outline=INK)
-        d.rectangle([x+16,y+h-2,x+w-16,y+h],fill=BEIGE)
-        d.rectangle([x+16,y+h-2,x+16+(w-32)*48/61,y+h],fill=RED)
+        # no seat bar: the vote is still to come, the count is not the story
     elif i==2: # five coloured drums, falling marbles, voter queue
         cols=[RED,TEAL,MUST,(150,100,170),CORAL]
         for k in range(5):
@@ -244,6 +278,20 @@ def illus(i,x,y,w,h,c,clean=False):
         for k,fc in enumerate((RED,TEAL,MUST)):  # flags
             fx=x+22+k*14; d.line([fx,y+h-4,fx,y+8],fill=INK,width=2); d.polygon([(fx,y+8),(fx+11,y+11),(fx,y+14)],fill=fc)
             fx=x+w-22-k*14; d.line([fx,y+h-4,fx,y+8],fill=INK,width=2); d.polygon([(fx,y+8),(fx-11,y+11),(fx,y+14)],fill=fc)
+    elif i==13: # Gaza tower: tall block hit at dawn, fire at the top, rubble at the base
+        d.rectangle([cx-26,y+12,cx+26,y+h-4],fill=(232,220,196),outline=INK)  # tower
+        for r_ in range(4):
+            for k_ in range(3):
+                d.rectangle([cx-20+k_*15,y+17+r_*8,cx-11+k_*15,y+22+r_*8],fill=(90,110,140))
+        d.polygon([(cx-26,y+12),(cx-14,y+5),(cx-2,y+12),(cx+10,y+5),(cx+26,y+12)],fill=(70,70,75))  # shattered top edge
+        for k_ in range(3):  # flames licking from the top floors
+            fx=cx-16+k_*14
+            d.polygon([(fx,y+12),(fx+6,y+0),(fx+12,y+12)],fill=CORAL)
+            d.polygon([(fx+3,y+12),(fx+6,y+5),(fx+9,y+12)],fill=GOLD)
+        for px_ in (x+10,x+w-24):  # smoke puffs drifting off the fire
+            d.ellipse([px_,y+1,px_+14,y+10],fill=(120,120,125))
+        for k_ in range(3):  # rubble at the base
+            d.polygon([(cx-32+k_*22,y+h-4),(cx-25+k_*22,y+h-13),(cx-17+k_*22,y+h-4)],fill=(150,145,135))
     else: # ballot box
         d.rectangle([cx-42,y+18,cx+42,y+h-4],fill=WHITE,outline=NAVY,width=2)
         d.rectangle([cx-26,y+24,cx+26,y+29],fill=INK)
@@ -256,7 +304,9 @@ def illus(i,x,y,w,h,c,clean=False):
 
 def card(i,x,y,w,h,hero=False):
     global d
-    tag,head,deck,why,ver,src,banner,c=P[i]
+    p=P[i]
+    tag=p["tag"]; head=p["head"]; deck=p["deck"]; why=p["why"]
+    ver=p["ver"]; src=p["src"]; banner=p["banner"]; c=p["c"]; sc=p["sc"]
     rr([x,y,x+w,y+h],7,fill=WHITE,outline=(216,202,175),w=1)
     d.rectangle([x,y,x+w,y+4],fill=c)
     # number circle
@@ -265,7 +315,7 @@ def card(i,x,y,w,h,hero=False):
     ih=50 if hero else 32; iy=27 if hero else 25
     # clip illustration to its band so shapes never spill onto the headline
     tmp=Image.new("RGB",(int(w-14),ih),(226,236,240)); real=d; d=ImageDraw.Draw(tmp)
-    illus(i,0,0,w-14,ih,c,clean=not hero); d=real; img.paste(tmp,(int(x+7),int(y+iy)))
+    illus(sc,0,0,w-14,ih,c,clean=not hero); d=real; img.paste(tmp,(int(x+7),int(y+iy)))
     # banner
     by=y+iy+ih-13; bw2=tw(banner,SB(9))+14
     rr([x+w-7-bw2,by,x+w-7,by+14],3,fill=NAVY); text(x+w-7-bw2/2,by+2,banner,SB(9),GOLD,anchor="ma")
@@ -289,17 +339,44 @@ def card(i,x,y,w,h,hero=False):
     rr([x+7,y+h-16,x+7+vw,y+h-4],3,fill=c); text(x+7+vw/2,y+h-14,ver,vf,WHITE,anchor="ma")
     text(x+12+vw,y+h-14,src,S(8),(84,80,74))
 
-# hero row
-hy=190; hh=172; hw=(W-24-12)/3
-for i in range(3): card(i,12+i*(hw+6),hy,hw,hh,True)
-# grid 2x5
-gy=366; gh=138; gw=(W-24-24)/5
+def zoom_panel(x,y,w,h):
+    # Levant & Gulf zoom: the two stories the world map crowds together (pins 1, 2, 4, 6, 16)
+    rr([x,y,x+w,y+h],7,fill=WHITE,outline=(216,202,175),w=1)
+    d.rectangle([x,y,x+w,y+4],fill=RED)
+    text(x+7,y+9,"THE LEVANT & THE GULF \u2014 ZOOM",SB(8),NAVY)
+    mx,my,mw,mh=x+7,y+26,w-14,h-33
+    rr([mx,my,mx+mw,my+mh],4,fill=SEA)
+    def zp(lon,lat): return (mx+(lon-30)/30*mw, my+(38-lat)/26*mh)
+    land=[(36.0,36.5),(35.8,34.5),(34.8,32.0),(34.4,31.3),(33.0,31.2),(30.5,31.3),(33.0,27.0),(35.0,23.0),(37.0,20.0),(39.0,15.0),(43.0,12.5),(45.0,12.8),(48.0,14.0),(52.0,15.5),(55.0,17.0),(57.5,19.5),(59.5,22.5),(57.0,25.0),(56.5,26.5),(54.0,26.5),(52.0,25.0),(50.0,26.5),(48.5,29.0),(47.0,30.0),(44.0,31.0),(42.0,33.0),(39.0,35.0),(37.1,36.2)]
+    d.polygon([zp(lon,lat) for lon,lat in land],fill=OLIVE,outline=(90,115,60))
+    gulf=[(48.0,29.0),(52.0,27.0),(56.5,26.5),(56.0,28.0),(52.0,29.5),(49.0,30.0)]
+    d.polygon([zp(lon,lat) for lon,lat in gulf],fill=SEA)
+    redsea=[(33.0,27.0),(35.0,23.0),(37.0,20.0),(38.5,18.0),(39.5,15.0),(41.0,14.0),(42.0,15.0),(40.5,18.0),(39.0,21.0),(37.0,24.0),(35.0,26.0)]
+    d.polygon([zp(lon,lat) for lon,lat in redsea],fill=SEA)
+    zpins=[(56.5,26.5,1),(35.2,31.8,2),(34.5,31.5,4),(46.7,24.6,6),(37.1,36.2,16)]
+    zoff={2:(14,-10),4:(-13,12),16:(20,8)}
+    for lon,lat,n in zpins:
+        px,py=zp(lon,lat); dx,dy=zoff.get(n,(0,0)); lx,ly=px+dx,py+dy
+        if dx or dy:
+            d.line([px,py,lx,ly],fill=RED,width=1)
+            d.ellipse([px-2.5,py-2.5,px+2.5,py+2.5],fill=RED,outline=WHITE,width=1)
+        d.ellipse([lx-7,ly-7,lx+7,ly+7],fill=RED,outline=WHITE,width=2)
+        text(lx,ly-5,str(n),SB(7.5),WHITE,anchor="ma")
+    text(x+7,y+h-13,"pins 1, 2, 4, 6, 16",S(7.5),MUT)
+
+# hero row: four heroes, one per region
+hy=190; hh=188; hw=(W-24-18)/4
+for i in range(4): card(i,12+i*(hw+6),hy,hw,hh,True)
+# grid 2x5: nine small cards + Levant/Gulf zoom inset in the last cell
+gy=382; gh=138; gw=(W-24-24)/5
 for r in range(2):
     for k in range(5):
-        i=3+r*5+k; card(i,12+k*(gw+6),gy+r*(gh+6),gw,gh,False)
+        i=4+r*5+k
+        if i>12: zoom_panel(12+k*(gw+6),gy+r*(gh+6),gw,gh)
+        else: card(i,12+k*(gw+6),gy+r*(gh+6),gw,gh,False)
 
 # ---------- bottom: map + also ----------
-by=652; bh=258
+by=668; bh=242
 # map
 mx,my,mw=12,by,306
 rr([mx,my,mx+mw,my+bh],7,fill=SEA,outline=(160,190,205))
@@ -338,9 +415,9 @@ for lon,lat,rx,ry in [(33.4,35.2,4,2.5),(142,43,5,4),(141,40,4,5),(139,37,4,4),(
     ix,iy=proj(lon,lat); d.ellipse([ix-rx,iy-ry,ix+rx,iy+ry],fill=OLIVE,outline=(90,115,60))
 for lab,lon,lat in [("N AMERICA",-102,52),("S AMERICA",-62,-18),("AFRICA",18,4),("EUROPE",18,59),("ASIA",92,52),("AUSTRALIA",129,-33)]:
     lx,ly=proj(lon,lat); text(lx,ly,lab,SB(6.5),(70,92,48),anchor="ma")
-pins=[(56.5,26.5),(35.2,31.8),(-16.6,13.45),(-25.6,37.7),(-74,40.7),(54.6,24.5),(130,29.3),(79.4,13.6),(6.2,46.2),(139.4,-25.9),(35.5,33.9),(51.5,25.3),(33.4,35.2)]
+pins=[(56.5,26.5),(35.2,31.8),(-16.6,13.45),(34.5,31.5),(-25.6,37.7),(-74,40.7),(54.6,24.5),(46.7,24.6),(151.3,-33.9),(6.2,46.2),(139.4,-25.9),(-99.1,19.4),(33.4,35.2)]
 # centre dot stays at the true location; only the number label is offset (leader line)
-label_off={0:(17,-15),1:(-14,-10),5:(10,22),8:(-14,-12),10:(15,-16),11:(0,17),12:(-8,-20)}
+label_off={0:(17,-15),1:(16,-16),3:(-18,14),6:(14,12),7:(-14,12),8:(14,-12),10:(-14,12),12:(-2,-20)}
 for i,(lon,lat) in enumerate(pins):
     px,py=proj(lon,lat); dx,dy=label_off.get(i,(0,0)); lx,ly=px+dx,py+dy
     if dx or dy:
@@ -355,35 +432,33 @@ text(mx+8,my+19,"pins 1-13 are the drawn scenes",S(8),MUT)
 # also on
 ox=mx+mw+8; ow=W-12-ox
 rr([ox,by,ox+ow,by+bh],7,fill=WHITE,outline=(216,202,175))
-text(ox+8,by+5,"ALSO ON SUNDAY \u2014 22 MORE STORIES",SB(11),NAVY)
+text(ox+8,by+5,"ALSO ON SUNDAY \u2014 20 MORE STORIES",SB(11),NAVY)
 also=[
-("14","Gaza","seven wounded by Israeli fire Saturday despite ceasefire","Anadolu"),
-("15","Sudan","army vows to protect UN/aid sites after Nyala strike","Sudan Tribune"),
-("16","Nigeria","at least 30 killed in Plateau village attacks","Reuters"),
-("17","Finland","marks 109 years of independence","Helsinki Times"),
-("18","Spain","Constitution Day, 48 years since 1978 vote","El Constitucional"),
-("19","Venezuela","Machado convoy pelted en route to basilica, unhurt","Reuters"),
-("20","US","Mangione apologises, asks for 25 years","Reuters"),
-("21","Cambodia","Golden Dragon, biggest China drill, runs to 9 Dec","SCMP"),
-("22","Tasmania","crews battle east-coast fires, ~18,900 ha","ABC"),
-("23","W. Australia","AI cameras trial to spot bushfire smoke","ABC"),
-("24","Australia","Albanese vows to fight 2028 election","AAP"),
-("25","Singapore","StanChart online banking still down Sunday morning","CNA"),
-("26","Doha","Malaysia, Qatar step up defence ties","FMT"),
-("27","Ladakh","hill-council votes counted Sunday","reports"),
-("28","Mumbai","India marks 70 years since Ambedkar's death","BMC"),
-("29","Bitcoin","near $43,300 early Sunday after weekly slide","market data"),
-("30","Atlanta","Georgia beats Texas 34-17 for third straight SEC title","AP"),
-("31","Houston","Canada beats Jamaica 3-1 in Concacaf W final","AP"),
-("32","London","Spurs host Arsenal, north London derby 16:30 GMT","Premier League"),
-("33","York","Trump meets Wu Yize in UK snooker final","BBC"),
-("34","Stockholm","19 light works for Nobel's 125th year","Nobel Museum"),
-("35","Britain","45,000 apprenticeships a year pledged from 2030","GOV.UK"),
+("14","Nigeria","Plateau attacks kill 80","Reuters"),
+("15","Somalia","hospital hit in Baidoa battle, 1 killed, 28 hurt","Reuters/AP"),
+("16","Syria","Aleppo gets 500 MW of power from Turkey","Reuters"),
+("17","Indonesia","flash floods hit Bener Meriah, Aceh","ANTARA Foto"),
+("18","Ecuador","landslide kills 5 children of a family","Al Jazeera"),
+("19","China","expels Japanese ship near Senkaku islands","Reuters"),
+("20","Taiwan","helps US probe AI servers smuggled to China","Reuters"),
+("21","Australia","surfer, 22, killed in shark attack in NSW","BBC"),
+("22","Ukraine","IMF agrees $1.6bn funding for Kyiv","Reuters"),
+("23","Ukraine","Russia fired 127 drones; 117 shot down","United24"),
+("24","US","Schumer will not seek re-election in 2028","Reuters/NYT"),
+("25","US","Congress presses Lutnick over Nvidia","Reuters"),
+("26","Ecuador","Citizen Revolution suspended 15 months","Reuters"),
+("27","Skiing","Klaebo takes record 115th World Cup win","Reuters"),
+("28","Gulf","bourses fall as Saudi-Houthi conflict hits","Reuters"),
+("29","F1","constructors Mercedes 736, Ferrari 545, Red Bull 485, McLaren 484","Formula1.com"),
+("30","Brazil","court backs law easing Bolsonaro's sentence","Reuters"),
+("31","Finland","marks 109 years of independence","Helsinki Times"),
+("32","Spain","Constitution Day, 48 years since 1978","El Constitucional"),
+("33","London","Spurs host Arsenal, north London derby 16:30 GMT","Premier League"),
 ]
 colw=(ow-16-8)/2
 for col in range(2):
     x=ox+8+col*(colw+8); y=by+25
-    for n,place,head,src in also[col*11:(col+1)*11]:
+    for n,place,head,src in also[col*10:(col+1)*10]:
         text(x,y,n,SB(9),RED)
         # flowing wrap at 9px: bold place, regular headline, smaller source
         toks=[(place+":",SB(9),INK)]+[(wd,S(9),(38,38,42)) for wd in head.split()]+[(wd,S(8),(84,80,74)) for wd in f"({src})".split()]
@@ -398,13 +473,13 @@ for col in range(2):
 dy=914
 rr([12,dy,W-12,dy+46],7,fill=(253,238,236),outline=RED,w=2)
 text(20,dy+5,"DATE CHECK",SB(11),RED)
-para(20,dy+20,"Big stories of 4-5 Dec, NOT Sunday news, so left out: Fort Hood firing-squad execution (Sat) \u00b7 Reko Diq mine attack (Sat) \u00b7 US F-16 lost near Hormuz (Fri-Sat) \u00b7 Fujian tunnel fire, 26 dead (Fri) \u00b7 Waltz named press secretary (Fri) \u00b7 Henna UNESCO listing (3 Dec) \u00b7 SpaceX OneWeb launch moved to 7 Dec.",S(9.5),W-40,12,INK,3)
+para(20,dy+20,"Left out \u2014 not Sunday news: Fort Hood execution (Sat) \u00b7 Reko Diq attack (Sat) \u00b7 US F-16 lost near Hormuz (Fri-Sat) \u00b7 Fujian tunnel fire, 26 dead (Fri) \u00b7 Waltz named press secretary (Fri) \u00b7 Henna UNESCO listing (3 Dec) \u00b7 SpaceX OneWeb launch moved to 7 Dec. Also not Sunday: Hadjar's F1 pole (Sat qualifying) \u00b7 Gambia's marble vote (Sat; result Sunday).",S(9.5),W-40,12,INK,3)
 
 # footer (slim: no empty navy band)
 fy=964
 d.rectangle([0,fy,W,H],fill=NAVY)
 para(14,fy+5,"Every story above happened, was first reported, or is scheduled for Sunday 6 December 2026 (any time zone). Tags: CONFIRMED two or more outlets \u00b7 REPORTED one outlet \u00b7 CLAIM one side, unverified \u00b7 SCHEDULED set for today. Sources on each card. Original drawings.",S(9.5),W-28,11.5,WHITE,3)
-text(14,H-20,"THE WORLD IN ONE DAY \u00b7 Sunday 6 December 2026 \u00b7 35 stories",SB(10),GOLD)
+text(14,H-20,"THE WORLD IN ONE DAY \u00b7 Sunday 6 December 2026 \u00b7 33 stories",SB(10),GOLD)
 text(W-14,H-20,"drawn in code \u00b7 PIL + DejaVu",S(9),(190,205,225),anchor="ra")
 
 out=os.path.join(os.path.dirname(os.path.abspath(__file__)),"entry.png")

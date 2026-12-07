@@ -4,8 +4,8 @@
 [![rank](https://make.fun/badge/news-image-20261206/jonjet155/news-image-20261206/rank.svg)](https://make.fun/c/news-image-20261206)
 [![reward](https://make.fun/badge/news-image-20261206/jonjet155/news-image-20261206/reward.svg)](https://make.fun/c/news-image-20261206)
 
-A dense one-page front page of Sunday 6 December 2026: 35 stories, 13 drawn
-scenes with a world map of numbered pins, 22 more stories listed, a day in
+A dense one-page front page of Sunday 6 December 2026: 33 stories, 13 drawn
+scenes with a world map of numbered pins, 20 more stories listed, a day in
 numbers, a UTC strip, and a date-check box excluding big 4–5 December stories
 that are not Sunday news.
 
