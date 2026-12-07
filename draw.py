@@ -55,7 +55,7 @@ for i,(big,small) in enumerate(nums):
 # utc strip
 d.rectangle([0,166,W,186],fill=NAVY)
 text(12,169,"SUNDAY IN UTC",SB(10),GOLD)
-text(118,170,"dawn Gaza strike \u00b7 13:00 F1 finale \u00b7 16:30 GMT north London derby \u00b7 21:00 ET Wall St opens \u00b7 midnight Eisenkot deadline \u00b7 night Gambia result due",S(10),WHITE)
+text(118,170,"dawn Gaza strike \u00b7 13:00 F1 finale \u00b7 16:30 GMT north London derby \u00b7 21:00 ET Wall St opens \u00b7 midnight Eisenkot deadline \u00b7 night Gambia result final",S(10),WHITE)
 
 # ---------- panels ----------
 # tag, headline, deck, why, veracity, source, banner, color, scene
