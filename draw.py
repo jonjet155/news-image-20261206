@@ -65,7 +65,7 @@ P=[
       why="A fifth of the world's oil moves through the strait.", ver="CLAIM", src="IRGC via Al Jazeera, AP",
       banner="5 TANKERS", c=CORAL, sc=0),
  dict(tag="MIDDLE EAST \u00b7 ISRAEL", head="Eisenkot announces a new government on deadline day",
-      deck="The confidence vote is set for the coming days; he has not yet replaced Netanyahu. At midday he was still short of 61 seats.",
+      deck="He presented the coalition deal on deadline day; the confidence vote is set for the coming days.",
       why="Vote in days decides if Netanyahu goes.", ver="REPORTED", src="Reuters",
       banner="GOVT ANNOUNCED", c=TEAL, sc=1),
  dict(tag="AFRICA \u00b7 THE GAMBIA", head="Barrow wins Gambia final: 39.25%",
@@ -340,7 +340,7 @@ def card(i,x,y,w,h,hero=False):
     text(x+12+vw,y+h-14,src,S(8),(84,80,74))
 
 def zoom_panel(x,y,w,h):
-    # Levant & Gulf zoom: the two stories the world map crowds together (pins 1, 2, 4, 6, 16)
+    # Levant & Gulf zoom: the two stories the world map crowds together (pins 1, 2, 4, 8, 16)
     rr([x,y,x+w,y+h],7,fill=WHITE,outline=(216,202,175),w=1)
     d.rectangle([x,y,x+w,y+4],fill=RED)
     text(x+7,y+9,"THE LEVANT & THE GULF \u2014 ZOOM",SB(8),NAVY)
@@ -353,7 +353,7 @@ def zoom_panel(x,y,w,h):
     d.polygon([zp(lon,lat) for lon,lat in gulf],fill=SEA)
     redsea=[(33.0,27.0),(35.0,23.0),(37.0,20.0),(38.5,18.0),(39.5,15.0),(41.0,14.0),(42.0,15.0),(40.5,18.0),(39.0,21.0),(37.0,24.0),(35.0,26.0)]
     d.polygon([zp(lon,lat) for lon,lat in redsea],fill=SEA)
-    zpins=[(56.5,26.5,1),(35.2,31.8,2),(34.5,31.5,4),(46.7,24.6,6),(37.1,36.2,16)]
+    zpins=[(56.5,26.5,1),(35.2,31.8,2),(34.5,31.5,4),(46.7,24.6,8),(37.1,36.2,16)]
     zoff={2:(14,-10),4:(-13,12),16:(20,8)}
     for lon,lat,n in zpins:
         px,py=zp(lon,lat); dx,dy=zoff.get(n,(0,0)); lx,ly=px+dx,py+dy
@@ -362,7 +362,7 @@ def zoom_panel(x,y,w,h):
             d.ellipse([px-2.5,py-2.5,px+2.5,py+2.5],fill=RED,outline=WHITE,width=1)
         d.ellipse([lx-7,ly-7,lx+7,ly+7],fill=RED,outline=WHITE,width=2)
         text(lx,ly-5,str(n),SB(7.5),WHITE,anchor="ma")
-    text(x+7,y+h-13,"pins 1, 2, 4, 6, 16",S(7.5),MUT)
+    text(x+7,y+h-13,"pins 1, 2, 4, 8, 16",S(7.5),MUT)
 
 # hero row: four heroes, one per region
 hy=190; hh=188; hw=(W-24-18)/4
